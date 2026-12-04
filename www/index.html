@@ -3,53 +3,44 @@
 <html lang="ar" dir="rtl" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI Smart | الذكاء الاصطناعي الذكي</title>
-    <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>مساعدك الذكي | AI Pro</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- خط تجوال و Cairo العربي الاحترافي -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- مكتبة Marked لتحويل نصوص Markdown إلى HTML منسق -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- أيقونات Lucide -->
-    <script src="https://unpkg.com/lucide@latest"></script>
     
+    <!-- Google Fonts: Cairo & IBM Plex Sans Arabic & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons for crisp mobile UI -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- Highlight.js for Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
                     },
                     colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            400: '#818cf8',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#312e81',
-                        },
-                        darkbg: '#0b0f19',
-                        darkcard: '#13192b',
-                        darkborder: '#1e293b'
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'glow': 'glow 2.5s ease-in-out infinite alternate',
-                        'slide-up': 'slideUp 0.3s ease-out forwards',
-                    },
-                    keyframes: {
-                        glow: {
-                            '0%': { boxShadow: '0 0 10px rgba(99, 102, 241, 0.4), 0 0 20px rgba(139, 92, 246, 0.2)' },
-                            '100%': { boxShadow: '0 0 18px rgba(99, 102, 241, 0.8), 0 0 30px rgba(139, 92, 246, 0.5)' }
-                        },
-                        slideUp: {
-                            '0%': { opacity: '0', transform: 'translateY(12px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' }
-                        }
+                        darkBg: '#090d16',
+                        darkCard: '#111827',
+                        accentPrimary: '#6366f1',
+                        accentSecondary: '#8b5cf6',
                     }
                 }
             }
@@ -57,18 +48,43 @@
     </script>
 
     <style>
-        /* تخصيص شريط التمرير ليكون أنيقاً ومخفياً على الهواتف */
+        /* Mobile Touch & Viewport Optimizations */
+        :root {
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            background-color: #090d16;
+            color: #f3f4f6;
+            overflow: hidden;
+            overscroll-behavior-y: none; /* Prevent pull-to-refresh bounce */
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
+            width: 4px;
+            height: 4px;
         }
         ::-webkit-scrollbar-track {
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.3);
+            background: rgba(255, 255, 255, 0.15);
             border-radius: 9999px;
         }
+
+        /* Hide scrollbar for horizontal chips */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -77,1746 +93,1155 @@
             scrollbar-width: none;
         }
 
-        /* تنسيقات محتوى الرسائل (Markdown) */
-        .markdown-body p {
-            margin-bottom: 0.75rem;
+        /* Glassmorphism Utilities */
+        .glass-header {
+            background: rgba(9, 13, 22, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding-top: max(12px, var(--sat));
+        }
+
+        .glass-footer {
+            background: rgba(13, 19, 33, 0.88);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: max(12px, var(--sab));
+        }
+
+        .glass-drawer {
+            background: rgba(15, 22, 38, 0.96);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        /* Springy Haptic Button Press Animation */
+        .btn-press {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, opacity 0.2s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.92);
+        }
+
+        /* Message Bubble Animations */
+        @keyframes msgSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .msg-animate {
+            animation: msgSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Typing Pulse Dots */
+        @keyframes pulseDot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot {
+            animation: pulseDot 1.3s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Voice Recording Ripple */
+        @keyframes micRipple {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .mic-recording {
+            animation: micRipple 1.4s infinite;
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+
+        /* Markdown Content Styling inside AI Bubbles */
+        .markdown-body {
+            font-size: 0.96rem;
             line-height: 1.7;
+            word-wrap: break-word;
+        }
+        .markdown-body p {
+            margin-bottom: 0.65rem;
         }
         .markdown-body p:last-child {
             margin-bottom: 0;
         }
-        .markdown-body ul, .markdown-body ol {
-            margin-right: 1.5rem;
-            margin-bottom: 0.75rem;
-        }
-        .markdown-body ul {
-            list-style-type: disc;
-        }
-        .markdown-body ol {
-            list-style-type: decimal;
-        }
-        .markdown-body li {
-            margin-bottom: 0.35rem;
-            line-height: 1.6;
-        }
-        .markdown-body strong {
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
             font-weight: 700;
-            color: #818cf8;
+            color: #fff;
+            margin-top: 0.9rem;
+            margin-bottom: 0.4rem;
         }
-        html:not(.dark) .markdown-body strong {
-            color: #4f46e5;
+        .markdown-body h1 { font-size: 1.2rem; }
+        .markdown-body h2 { font-size: 1.1rem; }
+        .markdown-body h3 { font-size: 1.02rem; }
+        .markdown-body ul, .markdown-body ol {
+            padding-right: 1.3rem;
+            margin-bottom: 0.7rem;
+        }
+        .markdown-body ul { list-style-type: disc; }
+        .markdown-body ol { list-style-type: decimal; }
+        .markdown-body li { margin-bottom: 0.25rem; }
+        .markdown-body strong {
+            color: #a5b4fc;
+            font-weight: 700;
         }
         .markdown-body code:not(pre code) {
-            background-color: rgba(99, 102, 241, 0.15);
-            color: #818cf8;
+            background: rgba(99, 102, 241, 0.18);
+            color: #c7d2fe;
             padding: 0.15rem 0.4rem;
-            border-radius: 0.375rem;
-            font-family: monospace;
-            font-size: 0.875em;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
             direction: ltr;
             display: inline-block;
         }
-        html:not(.dark) .markdown-body code:not(pre code) {
-            color: #4338ca;
-            background-color: rgba(79, 70, 229, 0.1);
-        }
-        /* صناديق الأكواد البرمجية */
-        .code-wrapper {
+        .markdown-body pre {
             direction: ltr;
             text-align: left;
-            margin: 0.85rem 0;
-            border-radius: 0.75rem;
+            background: #0b0f19;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin: 0.75rem 0;
             overflow: hidden;
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            background-color: #0f172a;
+            position: relative;
         }
-        .code-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.5rem 0.85rem;
-            background-color: #1e293b;
-            color: #94a3b8;
-            font-size: 0.75rem;
-            font-family: monospace;
-        }
-        .code-wrapper pre {
+        .markdown-body pre code {
+            display: block;
             padding: 0.85rem;
             overflow-x: auto;
-            color: #e2e8f0;
             font-family: 'Fira Code', monospace;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             line-height: 1.5;
-            margin: 0;
+        }
+        .markdown-body blockquote {
+            border-right: 3px solid #6366f1;
+            padding-right: 0.8rem;
+            color: #9ca3af;
+            margin: 0.5rem 0;
+            background: rgba(99, 102, 241, 0.06);
+            padding-top: 0.3rem;
+            padding-bottom: 0.3rem;
+            border-radius: 4px;
         }
 
-        /* نقاط الكتابة المتحركة */
-        .typing-dot {
-            animation: typingBounce 1.4s infinite ease-in-out both;
-        }
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        @keyframes typingBounce {
-            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-
-        /* موجات الصوت المتحركة للمحادثة الصوتية */
-        @keyframes soundWave {
-            0%, 100% { height: 6px; }
-            50% { height: 22px; }
-        }
-        .voice-bar {
-            animation: soundWave 0.9s ease-in-out infinite;
-        }
-        .voice-bar:nth-child(1) { animation-delay: 0.1s; }
-        .voice-bar:nth-child(2) { animation-delay: 0.3s; }
-        .voice-bar:nth-child(3) { animation-delay: 0.5s; }
-        .voice-bar:nth-child(4) { animation-delay: 0.2s; }
-        .voice-bar:nth-child(5) { animation-delay: 0.4s; }
-
-        /* حلقات الطاقة في وضع المكالمة الحية */
-        @keyframes orbPulse {
-            0%, 100% { transform: scale(1); opacity: 0.75; }
-            50% { transform: scale(1.14); opacity: 1; }
-        }
-        .orb-active {
-            animation: orbPulse 1.8s ease-in-out infinite;
-        }
-
-        /* ضبط الارتفاع الديناميكي للهواتف */
-        body {
-            height: 100dvh;
-            overflow: hidden;
-            touch-action: manipulation;
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: fixed;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            filter: blur(95px);
+            opacity: 0.16;
+            pointer-events: none;
+            z-index: 0;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-darkbg dark:text-slate-100 flex flex-col transition-colors duration-300 select-none sm:select-auto">
+<body class="flex flex-col select-none">
 
-    <!-- الرأس العلوي (Header) -->
-    <header class="flex-none bg-white/80 dark:bg-darkcard/90 backdrop-blur-md border-b border-slate-200 dark:border-darkborder px-4 py-3 z-20 shadow-sm">
-        <div class="max-w-3xl mx-auto flex items-center justify-between">
-            <!-- الشعار واسم التطبيق -->
-            <div class="flex items-center gap-3">
-                <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white animate-glow shadow-lg">
-                    <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-white dark:border-darkcard rounded-full"></span>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-l from-brand-500 to-purple-500 bg-clip-text text-transparent">AI Smart</h1>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">∞ متصل</span>
+    <!-- Ambient Background Gradients -->
+    <div class="ambient-glow bg-indigo-600 -top-20 -right-20"></div>
+    <div class="ambient-glow bg-purple-600 bottom-20 -left-20"></div>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+        <div class="bg-slate-800/95 border border-indigo-500/40 text-white px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 text-sm font-medium">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+            <span id="toast-msg">تم النسخ بنجاح</span>
+        </div>
+    </div>
+
+    <!-- Slide-out Navigation Drawer Backdrop -->
+    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Slide-out Navigation Drawer (Right side for RTL) -->
+    <aside id="side-drawer" class="fixed top-0 right-0 bottom-0 w-[82%] max-w-[320px] glass-drawer border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 cubic-bezier(0.22, 1, 0.36, 1) flex flex-col justify-between" style="padding-top: max(16px, var(--sat)); padding-bottom: max(16px, var(--sab));">
+        
+        <div class="px-4 overflow-y-auto flex-1">
+            <!-- Drawer Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                        <i class="ph-fill ph-sparkle text-white text-xl"></i>
                     </div>
-                    <!-- مؤشر الذاكرة اللانهائية -->
-                    <p id="memory-status" class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <i data-lucide="brain-circuit" class="w-3 h-3 text-emerald-500"></i>
-                        <span>ذاكرة نشطة: <strong id="msg-count" class="font-semibold text-slate-700 dark:text-slate-300">0</strong> رسالة محفوظة</span>
-                    </p>
+                    <div>
+                        <h2 class="font-bold text-base text-white leading-tight">مساعدك الذكي</h2>
+                        <span class="text-[11px] text-indigo-300 font-medium">Gemini 3 Flash</span>
+                    </div>
+                </div>
+                <button onclick="toggleDrawer(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-300 btn-press">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- New Chat Button -->
+            <button onclick="startNewChat()" class="w-full mt-4 py-3 px-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 btn-press">
+                <i class="ph-bold ph-plus text-base"></i>
+                <span>محادثة جديدة</span>
+            </button>
+
+            <!-- AI Persona Selector -->
+            <div class="mt-6">
+                <p class="text-xs font-bold text-gray-400 mb-2.5 px-1 flex items-center gap-1.5">
+                    <i class="ph ph-mask-happy text-indigo-400"></i>
+                    <span>اختر شخصية المساعد</span>
+                </p>
+                <div id="persona-list" class="space-y-2">
+                    <!-- Populated via JS -->
                 </div>
             </div>
 
-            <!-- أزرار التحكم -->
-            <div class="flex items-center gap-1 sm:gap-1.5">
-                <!-- زر المكالمة الصوتية الحية -->
-                <button id="live-call-btn" title="مكالمة صوتية حية" class="px-2.5 py-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition">
-                    <i data-lucide="phone-call" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">مكالمة</span>
-                </button>
-                <!-- زر تفعيل/كتم النطق الصوتي التلقائي -->
-                <button id="auto-tts-btn" title="تفعيل أو كتم الرد الصوتي التلقائي" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
-                    <i id="tts-icon-off" data-lucide="volume-x" class="w-5 h-5"></i>
-                    <i id="tts-icon-on" data-lucide="volume-2" class="w-5 h-5 hidden text-emerald-500"></i>
-                </button>
-                <!-- زر منطقة الألعاب المدمجة (AI Arcade) -->
-                <button id="open-game-btn" title="منطقة الألعاب الذكية" class="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition">
-                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-                    <span class="hidden md:inline">الألعاب</span>
-                </button>
-                <!-- زر تصدير المحادثة -->
-                <button id="export-btn" title="تصدير المحادثة" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
-                    <i data-lucide="download" class="w-5 h-5"></i>
-                </button>
-                <!-- زر تبديل المظهر (ليلي / نهاري) -->
-                <button id="theme-toggle" title="تغيير المظهر" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
-                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
-                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-slate-700"></i>
-                </button>
-                <!-- زر محادثة جديدة / مسح السجل -->
-                <button id="clear-btn" title="بدء محادثة جديدة" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 active:scale-95 transition">
-                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-                </button>
-                <!-- زر المعلومات والإعدادات -->
-                <button id="info-btn" title="حول التطبيق" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
-                    <i data-lucide="info" class="w-5 h-5"></i>
-                </button>
+            <!-- Conversation History -->
+            <div class="mt-6">
+                <div class="flex items-center justify-between px-1 mb-2">
+                    <p class="text-xs font-bold text-gray-400 flex items-center gap-1.5">
+                        <i class="ph ph-clock-counter-clockwise text-indigo-400"></i>
+                        <span>المحادثات السابقة</span>
+                    </p>
+                    <button onclick="clearAllHistory()" class="text-[11px] text-rose-400 hover:text-rose-300 py-1 px-2 rounded-lg hover:bg-rose-500/10 transition">
+                        مسح الكل
+                    </button>
+                </div>
+                <div id="history-list" class="space-y-1.5 max-h-48 overflow-y-auto">
+                    <!-- Populated via JS -->
+                </div>
             </div>
+        </div>
+
+        <!-- Drawer Footer Info -->
+        <div class="px-4 pt-3 border-t border-white/10">
+            <div class="bg-white/5 rounded-xl p-3 flex items-center justify-between text-xs text-gray-400">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    متصل وجاهز للعمل
+                </span>
+                <span class="text-indigo-400 font-semibold">تحكم ذكي</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Top App Header -->
+    <header class="glass-header px-4 pb-3 flex items-center justify-between z-20 shrink-0">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleDrawer(true)" aria-label="القائمة" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-200 btn-press">
+                <i class="ph ph-list text-xl"></i>
+            </button>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-bold text-base text-white tracking-tight">المساعد الذكي</h1>
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI</span>
+                </div>
+                <p id="active-persona-badge" class="text-[11px] text-gray-400 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span>مساعد عام ذكي</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Stop TTS Button (visible only when speaking) -->
+            <button id="stop-tts-btn" onclick="stopSpeaking()" class="hidden px-3 h-9 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold items-center gap-1.5 btn-press">
+                <i class="ph-fill ph-speaker-slash text-sm"></i>
+                <span>إيقاف الصوت</span>
+            </button>
+
+            <button onclick="startNewChat()" title="محادثة جديدة" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-200 btn-press">
+                <i class="ph ph-note-pencil text-xl"></i>
+            </button>
         </div>
     </header>
 
-    <!-- منطقة المحادثة الرئيسية -->
-    <main id="chat-container" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 scroll-smooth">
-        <div id="messages-wrapper" class="max-w-3xl mx-auto flex flex-col gap-4 pb-4">
-            <!-- شاشة الترحيب الافتراضية (تختفي عند بدء المحادثة) -->
-            <div id="welcome-screen" class="flex flex-col items-center justify-center text-center my-auto py-8 px-4 animate-slide-up">
-                <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-brand-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white mb-5 shadow-xl animate-glow">
-                    <i data-lucide="bot" class="w-10 h-10"></i>
-                </div>
-                <h2 class="text-2xl font-extrabold mb-2">أهلاً بك في AI Smart 👋</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed mb-6">
-                    مساعدك الذكي بذاكرة مستمرة لا تنتهي. تحدث معي، أرفق صوراً لتحليلها، أو اطلب مني تصميم صور إبداعية بالذكاء الاصطناعي!
-                </p>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-right">
-                    <button onclick="startLiveCallMode()" class="p-3.5 rounded-2xl bg-gradient-to-l from-emerald-500/15 to-teal-500/10 dark:bg-darkcard border border-emerald-500/30 hover:border-emerald-500 transition flex items-center gap-3 shadow-sm active:scale-[0.98]">
-                        <span class="p-2 rounded-xl bg-emerald-500 text-white"><i data-lucide="phone-call" class="w-4 h-4"></i></span>
-                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">ابدأ مكالمة صوتية حية مع AI Smart</span>
-                    </button>
-                    <button onclick="triggerQuickImageGen('صمم صورة لمدينة عربية مستقبلية طائرة عند الغروب بأسلوب سينمائي فائق الدقة')" class="p-3.5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder hover:border-pink-500 dark:hover:border-pink-500 transition flex items-center gap-3 shadow-sm active:scale-[0.98]">
-                        <span class="p-2 rounded-xl bg-pink-500/10 text-pink-500"><i data-lucide="palette" class="w-4 h-4"></i></span>
-                        <span class="text-xs font-semibold">صمم صورة مدينة مستقبلية عند الغروب</span>
-                    </button>
-                    <button onclick="document.getElementById('image-upload').click()" class="p-3.5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder hover:border-cyan-500 dark:hover:border-cyan-500 transition flex items-center gap-3 shadow-sm active:scale-[0.98]">
-                        <span class="p-2 rounded-xl bg-cyan-500/10 text-cyan-500"><i data-lucide="scan-eye" class="w-4 h-4"></i></span>
-                        <span class="text-xs font-semibold">أرفق صورة لتحليلها أو استخراج النص</span>
-                    </button>
-                    <button onclick="triggerQuickGoogleSearch('ابحث في قوقل عن آخر أخبار التكنولوجيا والذكاء الاصطناعي اليوم')" class="p-3.5 rounded-2xl bg-gradient-to-l from-blue-500/15 to-cyan-500/10 dark:bg-darkcard border border-blue-500/30 hover:border-blue-500 transition flex items-center gap-3 shadow-sm active:scale-[0.98]">
-                        <span class="p-2 rounded-xl bg-blue-600 text-white"><i data-lucide="globe" class="w-4 h-4"></i></span>
-                        <span class="text-xs font-bold text-blue-600 dark:text-blue-400">ابحث في قوقل عن آخر الأخبار والمعلومات</span>
-                    </button>
-                </div>
+    <!-- Main Chat Area -->
+    <main id="chat-container" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 relative z-10 select-text scroll-smooth">
+        
+        <!-- Welcome Empty State -->
+        <div id="welcome-screen" class="h-full flex flex-col items-center justify-center text-center px-2 py-6">
+            <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-2xl shadow-indigo-500/30 mb-4 animate-bounce" style="animation-duration: 3s;">
+                <i class="ph-fill ph-sparkle text-white text-3xl"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-white mb-1.5">أهلاً بك! كيف أساعدك اليوم؟</h2>
+            <p class="text-xs text-gray-400 max-w-xs leading-relaxed mb-6">
+                اسألني أي شيء، ارفع صورة لتحليلها، أو تحدث معي بصوتك مباشرة وبكل سلاسة.
+            </p>
+
+            <!-- Starter Cards Grid (Thumb-friendly) -->
+            <div class="grid grid-cols-2 gap-2.5 w-full max-w-md text-right">
+                <button onclick="usePrompt('اكتب لي خطة تنظيم وقت يومية لزيادة الإنتاجية')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
+                    <i class="ph-duotone ph-calendar-check text-indigo-400 text-xl"></i>
+                    <span class="text-xs font-bold text-gray-100">تنظيم الوقت</span>
+                    <span class="text-[11px] text-gray-400 line-clamp-1">خطة يومية لزيادة الإنتاجية</span>
+                </button>
+
+                <button onclick="usePrompt('اشرح لي مفهوم الذكاء الاصطناعي التوليدي ببساطة')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
+                    <i class="ph-duotone ph-brain text-purple-400 text-xl"></i>
+                    <span class="text-xs font-bold text-gray-100">تبسيط المفاهيم</span>
+                    <span class="text-[11px] text-gray-400 line-clamp-1">شرح الذكاء الاصطناعي ببساطة</span>
+                </button>
+
+                <button onclick="usePrompt('اكتب كود صفحة هبوط عصرية بلغة HTML و Tailwind CSS')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
+                    <i class="ph-duotone ph-code text-emerald-400 text-xl"></i>
+                    <span class="text-xs font-bold text-gray-100">برمجة وتطوير</span>
+                    <span class="text-[11px] text-gray-400 line-clamp-1">إنشاء كود نظيف واحترافي</span>
+                </button>
+
+                <button onclick="usePrompt('اقترح 5 أفكار مشاريع تقنية مربحة لعام 2026')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
+                    <i class="ph-duotone ph-lightbulb text-amber-400 text-xl"></i>
+                    <span class="text-xs font-bold text-gray-100">أفكار إبداعية</span>
+                    <span class="text-[11px] text-gray-400 line-clamp-1">مشاريع تقنية حديثة ومبتكرة</span>
+                </button>
             </div>
         </div>
+
+        <!-- Messages List Container -->
+        <div id="messages-list" class="space-y-4 pb-2 hidden"></div>
+
     </main>
 
-    <!-- المنطقة السفلية للإدخال والاقتراحات السريعة -->
-    <footer class="flex-none bg-white/90 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder pt-2 pb-3 px-3 sm:px-4 z-20">
-        <div class="max-w-3xl mx-auto flex flex-col gap-2">
+    <!-- Bottom Thumb-Friendly Input Area -->
+    <footer class="glass-footer px-3 pt-2.5 z-20 shrink-0">
+        
+        <!-- Quick Action Chips (Horizontal Scroll) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5 px-1">
+            <button onclick="insertQuickPrefix('لخّص النص التالي في نقاط واضحة:\n')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
+                <i class="ph ph-text-align-right text-indigo-400"></i>
+                <span>لخّص نص</span>
+            </button>
+            <button onclick="insertQuickPrefix('اكتب كود برمجي لـ: ')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
+                <i class="ph ph-terminal-window text-emerald-400"></i>
+                <span>اكتب كود</span>
+            </button>
+            <button onclick="insertQuickPrefix('ترجم إلى الإنجليزية باحترافية:\n')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
+                <i class="ph ph-translate text-sky-400"></i>
+                <span>ترجم للإنجليزية</span>
+            </button>
+            <button onclick="insertQuickPrefix('أعطني أفكار إبداعية حول: ')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
+                <i class="ph ph-sparkle text-amber-400"></i>
+                <span>أفكار إبداعية</span>
+            </button>
+            <button onclick="insertQuickPrefix('صحّح الأخطاء الإملائية والنحوية في النص التالي:\n')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
+                <i class="ph ph-check-square-offset text-purple-400"></i>
+                <span>تدقيق لغوي</span>
+            </button>
+        </div>
+
+        <!-- Image Attachment Preview Pill -->
+        <div id="image-preview-container" class="hidden mb-2 px-1">
+            <div class="relative inline-flex items-center gap-2.5 bg-slate-800/90 border border-indigo-500/40 p-1.5 rounded-2xl">
+                <img id="image-preview-thumb" src="" alt="معاينة الصورة" class="w-12 h-12 rounded-xl object-cover">
+                <div class="pl-2">
+                    <p class="text-xs font-semibold text-white">صورة مرفقة</p>
+                    <p class="text-[10px] text-indigo-300">جاهزة للتحليل بالذكاء الاصطناعي</p>
+                </div>
+                <button onclick="removeAttachedImage()" class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md btn-press">
+                    <i class="ph-bold ph-x text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Input Capsule -->
+        <div class="flex items-end gap-2 bg-slate-900/95 border border-white/15 focus-within:border-indigo-500/60 rounded-3xl p-1.5 shadow-xl transition-colors">
             
-            <!-- شريط الاقتراحات السريعة القابل للتمرير أفقياً -->
-            <div id="quick-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                <button onclick="triggerQuickGoogleSearch('ابحث في قوقل عن آخر الأخبار اليوم')" class="flex-none text-xs px-3 py-1.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition whitespace-nowrap border border-blue-500/30 font-bold">
-                    🌐 ابحث في قوقل عن آخر الأخبار
-                </button>
-                <button onclick="startLiveCallMode()" class="flex-none text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition whitespace-nowrap border border-emerald-500/30 font-bold">
-                    📞 مكالمة صوتية حية
-                </button>
-                <button onclick="triggerQuickImageGen('ارسم رائد فضاء يركب حصاناً في الفضاء بأسلوب فني مذهل')" class="flex-none text-xs px-3 py-1.5 rounded-full bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:bg-pink-500 hover:text-white transition whitespace-nowrap border border-pink-500/20 font-semibold">
-                    🎨 صمم صورة إبداعية
-                </button>
-                <button onclick="document.getElementById('image-upload').click()" class="flex-none text-xs px-3 py-1.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500 hover:text-white transition whitespace-nowrap border border-cyan-500/20 font-semibold">
-                    👁️ حلل صورة من جهازي
-                </button>
-                <button onclick="openGameModal()" class="flex-none text-xs px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white transition whitespace-nowrap border border-indigo-500/30 font-bold">
-                    🎮 لعبة الفضاء (AI Frame Gen)
-                </button>
-                <button onclick="usePrompt('لخّص إجابتك السابقة في نقاط قصيرة')" class="flex-none text-xs px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-brand-500 hover:text-white transition whitespace-nowrap border border-slate-200/70 dark:border-slate-700">
-                    ✨ لخّص في نقاط
-                </button>
-            </div>
+            <!-- Image Upload Button -->
+            <input type="file" id="image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+            <button onclick="document.getElementById('image-input').click()" title="إرفاق صورة" class="w-10 h-10 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center btn-press">
+                <i class="ph ph-image text-xl"></i>
+            </button>
 
-            <!-- شريط معاينة الصورة المرفقة للتحليل (مخفي افتراضياً) -->
-            <div id="image-preview-bar" class="hidden items-center justify-between bg-slate-100 dark:bg-slate-800/90 border border-cyan-500/40 rounded-2xl p-2 animate-slide-up">
-                <div class="flex items-center gap-3">
-                    <img id="preview-thumb" src="" alt="معاينة" class="w-12 h-12 rounded-xl object-cover border border-slate-300 dark:border-slate-600 shadow-sm">
-                    <div class="flex flex-col">
-                        <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
-                            <i data-lucide="scan-eye" class="w-3.5 h-3.5"></i> صورة جاهزة للتحليل
-                        </span>
-                        <span class="text-[11px] text-slate-500 dark:text-slate-400">اكتب سؤالك عنها أو اضغط إرسال لتحليلها تلقائياً</span>
-                    </div>
-                </div>
-                <button type="button" id="remove-image-btn" title="إزالة الصورة" class="p-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
+            <!-- Auto-expanding Textarea (16px font prevents iOS zoom) -->
+            <textarea 
+                id="user-input" 
+                rows="1" 
+                placeholder="اكتب رسالتك هنا..." 
+                class="flex-1 bg-transparent text-white placeholder-gray-400 text-[16px] leading-6 py-2 px-1 resize-none focus:outline-none max-h-32 overflow-y-auto"
+                oninput="autoResizeTextarea(this)"
+                onkeydown="handleInputKeydown(event)"
+            ></textarea>
 
-            <!-- مؤشر تفعيل وضع تصميم الصور -->
-            <div id="image-mode-badge" class="hidden items-center justify-between bg-gradient-to-l from-pink-500/15 to-purple-500/15 border border-pink-500/30 rounded-xl px-3 py-1.5 text-xs">
-                <span class="font-bold text-pink-600 dark:text-pink-400 flex items-center gap-1.5">
-                    <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> وضع تصميم الصور بالذكاء الاصطناعي مفعّل — صف الصورة التي تتخيلها!
-                </span>
-                <button type="button" id="disable-img-mode" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
+            <!-- Voice Input Button (Web Speech API) -->
+            <button id="mic-btn" onclick="toggleVoiceInput()" title="تحدث بالصوت" class="w-10 h-10 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center btn-press">
+                <i id="mic-icon" class="ph ph-microphone text-xl"></i>
+            </button>
 
-            <!-- مؤشر تفعيل وضع بحث Google الحي -->
-            <div id="google-search-badge" class="hidden items-center justify-between bg-gradient-to-l from-blue-500/15 to-cyan-500/15 border border-blue-500/30 rounded-xl px-3 py-1.5 text-xs animate-slide-up">
-                <span class="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-                    <i data-lucide="globe" class="w-3.5 h-3.5 animate-pulse"></i> وضع البحث المباشر في Google مفعّل — سأبحث في الإنترنت وأرفق لك المصادر!
-                </span>
-                <button type="button" id="disable-search-mode" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- مؤشر الاستماع الصوتي المباشر (مخفي افتراضياً) -->
-            <div id="voice-listening-bar" class="hidden items-center justify-between bg-gradient-to-l from-rose-500/15 to-amber-500/15 border border-rose-500/40 rounded-2xl px-3.5 py-2 animate-slide-up">
-                <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-1 h-6">
-                        <span class="w-1 bg-rose-500 rounded-full voice-bar"></span>
-                        <span class="w-1 bg-rose-500 rounded-full voice-bar"></span>
-                        <span class="w-1 bg-amber-500 rounded-full voice-bar"></span>
-                        <span class="w-1 bg-rose-500 rounded-full voice-bar"></span>
-                        <span class="w-1 bg-rose-500 rounded-full voice-bar"></span>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="text-xs font-bold text-rose-600 dark:text-rose-400">جاري الاستماع لصوتك... تحدث الآن</span>
-                        <span id="voice-interim-text" class="text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[200px] sm:max-w-sm">يدعم العربية والانجليزية...</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <label class="flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer bg-white/60 dark:bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
-                        <input type="checkbox" id="voice-auto-send" checked class="rounded text-brand-600 focus:ring-0">
-                        <span>إرسال تلقائي</span>
-                    </label>
-                    <button type="button" id="stop-mic-btn" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition">
-                        إيقاف
-                    </button>
-                </div>
-            </div>
-
-            <!-- صندوق إدخال الرسالة مع أزرار الصور والصوت -->
-            <form id="chat-form" class="flex items-end gap-1 sm:gap-1.5 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus-within:border-brand-500 dark:focus-within:border-brand-500 rounded-2xl p-1.5 transition-all shadow-inner">
-                
-                <!-- حقل رفع ملفات مخفي (يدعم الألبوم والكاميرا على الهواتف) -->
-                <input type="file" id="image-upload" accept="image/*" class="hidden">
-
-                <!-- زر إرفاق صورة للتحليل -->
-                <button 
-                    type="button" 
-                    id="attach-img-btn" 
-                    title="إرفاق صورة لتحليلها (استوديو أو كاميرا)"
-                    class="flex-none w-9 h-10 sm:w-10 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-cyan-500/10 hover:text-cyan-500 flex items-center justify-center transition active:scale-90"
-                >
-                    <i data-lucide="image-plus" class="w-5 h-5"></i>
-                </button>
-
-                <!-- زر تفعيل/إلغاء وضع توليد الصور -->
-                <button 
-                    type="button" 
-                    id="gen-img-toggle" 
-                    title="تفعيل وضع تصميم وتوليد الصور"
-                    class="flex-none w-9 h-10 sm:w-10 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-pink-500/10 hover:text-pink-500 flex items-center justify-center transition active:scale-90"
-                >
-                    <i data-lucide="wand-2" class="w-5 h-5"></i>
-                </button>
-
-                <!-- زر تفعيل/إلغاء البحث المباشر في قوقل -->
-                <button 
-                    type="button" 
-                    id="google-search-toggle" 
-                    title="البحث المباشر في Google عن معلومات حديثة"
-                    class="flex-none h-10 px-2 sm:px-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-blue-500/10 hover:text-blue-500 flex items-center justify-center gap-1 transition active:scale-90"
-                >
-                    <i data-lucide="globe" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                    <span class="text-[11px] font-bold hidden sm:inline">بحث قوقل</span>
-                </button>
-
-                <textarea 
-                    id="user-input" 
-                    rows="1" 
-                    placeholder="اكتب رسالتك، أو تحدث بالميكروفون..." 
-                    class="flex-1 bg-transparent border-0 focus:ring-0 resize-none py-2 px-1.5 text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 max-h-32 overflow-y-auto leading-relaxed outline-none"
-                ></textarea>
-
-                <!-- زر الميكروفون للإدخال الصوتي -->
-                <button 
-                    type="button" 
-                    id="mic-btn" 
-                    title="تحدث بالصوت (عربي / إنجليزي)"
-                    class="flex-none w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-rose-500 hover:text-white flex items-center justify-center transition active:scale-90"
-                >
-                    <i data-lucide="mic" class="w-5 h-5"></i>
-                </button>
-                
-                <button 
-                    type="submit" 
-                    id="send-btn" 
-                    disabled
-                    class="flex-none w-10 h-10 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:text-slate-500 text-white flex items-center justify-center transition-all active:scale-90 shadow-md"
-                >
-                    <i data-lucide="send-horizontal" class="w-5 h-5 rotate-180"></i>
-                </button>
-            </form>
+            <!-- Send Button -->
+            <button id="send-btn" onclick="sendMessage()" title="إرسال" class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 disabled:opacity-40 btn-press">
+                <i class="ph-fill ph-paper-plane-right text-lg transform rotate-180"></i>
+            </button>
         </div>
     </footer>
 
-    <!-- نافذة تأكيد مسح المحادثة (بديل مخصص لـ confirm) -->
-    <div id="confirm-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-slide-up">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mb-4">
-                <i data-lucide="trash-2" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-lg font-bold mb-2">بدء محادثة جديدة؟</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
-                سيؤدي هذا إلى مسح سجل المحادثة الحالية من ذاكرة الهاتف لبدء موضوع جديد كلياً.
-            </p>
-            <div class="flex items-center gap-3">
-                <button id="cancel-clear" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                    إلغاء
-                </button>
-                <button id="confirm-clear" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-500 transition shadow-lg shadow-rose-600/20">
-                    نعم، امسح السجل
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- نافذة معلومات التطبيق (Info Modal) -->
-    <div id="info-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl max-w-md w-full p-6 shadow-2xl animate-slide-up">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
-                        <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="text-lg font-extrabold">حول AI Smart</h3>
-                </div>
-                <button id="close-info" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                <p>
-                    تم تصميم <strong>AI Smart</strong> ليكون رفيقك الذكي الدائم على الهاتف بتجربة تطبيق أصيلة وسريعة.
-                </p>
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 space-y-2">
-                    <div class="flex items-center gap-2 font-bold text-brand-500">
-                        <i data-lucide="infinity" class="w-4 h-4"></i>
-                        <span>مميزات الإصدار الذكي المتكامل:</span>
-                    </div>
-                    <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 list-disc pr-4">
-                        <li><strong>ذاكرة لا تنتهي:</strong> حفظ تلقائي للمحادثات في هاتفك مع إمكانية تصديرها.</li>
-                        <li><strong>البحث المباشر في Google:</strong> اضغط زر الكرة الأرضية <span class="text-blue-500 font-bold">🌐 بحث قوقل</span> أو اكتب "ابحث عن..." للوصول لأحدث الأخبار والأسعار مع روابط المصادر.</li>
-                        <li><strong>المحادثة الصوتية والمكالمة الحية:</strong> تحدث بالميكروفون أو افتح <strong>مكالمة صوتية 📞</strong> للتحاور مع AI Smart بصوت مسموع وطبيعي دون لمس الشاشة.</li>
-                        <li><strong>مصمم الصور (AI Art):</strong> اضغط زر العصا السحرية <span class="text-pink-500 font-bold">🪄</span> أو اكتب "ارسم..." لتوليد صور عالية الدقة وتحميلها.</li>
-                        <li><strong>محلل الصور (AI Vision):</strong> أرفق أي صورة <span class="text-cyan-500 font-bold">🖼️</span> وسيقوم الذكاء الاصطناعي بشرحها أو استخراج النصوص وحل المسائل منها.</li>
-                    </ul>
-                </div>
-            </div>
-            <button id="ok-info" class="mt-6 w-full py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-500 transition">
-                فهمت، رائع!
-            </button>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- واجهة المكالمة الصوتية الحية (Full-Screen Live Voice Call Mode) -->
-    <!-- ===================================================================== -->
-    <div id="live-call-modal" class="fixed inset-0 bg-gradient-to-b from-slate-950 via-[#0d1428] to-slate-950 backdrop-blur-xl z-50 hidden flex-col justify-between p-6 text-white select-none">
-        <!-- رأس شاشة المكالمة -->
-        <div class="flex items-center justify-between max-w-lg mx-auto w-full">
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                <span class="text-sm font-extrabold tracking-wide text-slate-200">AI Smart • مكالمة صوتية حية</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <select id="voice-lang-select" class="bg-slate-800/90 border border-slate-700 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 outline-none">
-                    <option value="ar-IQ">العربية (العراق)</option>
-                    <option value="ar-SA">العربية (الفصحى/السعودية)</option>
-                    <option value="ar-EG">العربية (مصر)</option>
-                    <option value="en-US">English (US)</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- مركز الطاقة البصري المتفاعل مع الصوت -->
-        <div class="flex flex-col items-center justify-center my-auto text-center max-w-md mx-auto w-full">
-            <div class="relative flex items-center justify-center w-52 h-52 mb-8">
-                <!-- هالات خارجية نابضة -->
-                <div id="live-orb-ring-outer" class="absolute inset-0 rounded-full bg-gradient-to-tr from-emerald-500/20 via-brand-500/20 to-cyan-500/20 blur-xl orb-active"></div>
-                <div id="live-orb-ring-inner" class="absolute inset-4 rounded-full border-2 border-emerald-400/40 orb-active"></div>
-                <!-- الدائرة المركزية -->
-                <div id="live-orb-core" class="relative w-36 h-36 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 flex flex-col items-center justify-center shadow-2xl shadow-emerald-500/40 transition-all duration-500">
-                    <i id="live-orb-icon" data-lucide="mic" class="w-12 h-12 text-white mb-1"></i>
-                    <div id="live-wave-bars" class="flex items-center gap-1 h-5">
-                        <span class="w-1 bg-white rounded-full voice-bar"></span>
-                        <span class="w-1 bg-white rounded-full voice-bar"></span>
-                        <span class="w-1 bg-white rounded-full voice-bar"></span>
-                        <span class="w-1 bg-white rounded-full voice-bar"></span>
-                    </div>
-                </div>
-            </div>
-
-            <h3 id="live-status-title" class="text-xl font-extrabold text-white mb-2">أستمع إليك الآن...</h3>
-            <p id="live-transcript-box" class="text-sm text-slate-300 min-h-[3.5rem] max-h-28 overflow-y-auto px-4 leading-relaxed bg-white/5 border border-white/10 rounded-2xl py-2.5 w-full">
-                تحدث بحرية، سأجيبك بصوت مسموع وأواصل الحوار معك...
-            </p>
-        </div>
-
-        <!-- أزرار التحكم السفلية في المكالمة -->
-        <div class="flex items-center justify-center gap-5 max-w-lg mx-auto w-full pb-4">
-            <!-- زر مقاطعة/إعادة الاستماع -->
-            <button id="live-interrupt-btn" title="تحدث الآن / مقاطعة" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shadow-lg active:scale-90 transition">
-                <i data-lucide="mic" class="w-6 h-6"></i>
-            </button>
-
-            <!-- زر إنهاء المكالمة -->
-            <button id="end-live-call-btn" class="px-7 py-4 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center gap-2.5 shadow-xl shadow-rose-600/30 active:scale-95 transition">
-                <i data-lucide="phone-off" class="w-5 h-5"></i>
-                <span>إنهاء المكالمة</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- عارض الصور المكبر (Lightbox Modal) -->
-    <div id="lightbox-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4">
-        <div class="w-full max-w-3xl flex items-center justify-between mb-3 text-white">
-            <span id="lightbox-caption" class="text-xs sm:text-sm font-semibold truncate max-w-[70%] text-slate-300">معاينة الصورة</span>
-            <div class="flex items-center gap-2">
-                <button id="lightbox-download" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>تحميل الصورة</span>
-                </button>
-                <button id="lightbox-close" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-        </div>
-        <img id="lightbox-img" src="" alt="صورة مكبرة" class="max-h-[80dvh] max-w-full rounded-2xl shadow-2xl object-contain border border-white/10">
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- نافذة منطقة الألعاب المدمجة (AI Arcade - Space Defender 30/60 FPS) -->
-    <!-- ===================================================================== -->
-    <div id="game-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-lg z-50 hidden flex-col justify-between overflow-hidden select-none">
-        
-        <!-- شريط رأس اللعبة العلوي + مؤشرات الأداء (HUD) -->
-        <div class="flex-none bg-slate-900/90 border-b border-slate-800 px-3 py-2.5 z-20">
-            <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-                <!-- العنوان ومؤشر الإطارات الحي -->
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg">
-                        <i data-lucide="rocket" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <h2 class="text-white font-extrabold text-sm">AI Space Strike</h2>
-                            <span id="hud-fg-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">FG OFF</span>
-                        </div>
-                        <!-- مؤشر الإطارات الديناميكي -->
-                        <div class="flex items-center gap-2 text-[11px] font-mono mt-0.5">
-                            <span class="text-slate-400">Base: <strong class="text-amber-400">30 FPS</strong></span>
-                            <span class="text-slate-600">→</span>
-                            <span class="text-slate-300">Display: <strong id="hud-display-fps" class="text-emerald-400">30 FPS</strong></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- النقاط وأزرار الإعدادات والإغلاق -->
-                <div class="flex items-center gap-2">
-                    <div class="text-left bg-slate-800/90 border border-slate-700/80 px-2.5 py-1 rounded-xl">
-                        <div class="text-[10px] text-slate-400 leading-none">النقاط / الأعلى</div>
-                        <div class="text-xs font-extrabold text-white font-mono mt-0.5">
-                            <span id="hud-score" class="text-cyan-400">0</span>
-                            <span class="text-slate-600 mx-0.5">/</span>
-                            <span id="hud-highscore" class="text-amber-400">0</span>
-                        </div>
-                    </div>
-
-                    <button id="toggle-game-settings" title="إعدادات الجرافيكس وتوليد الإطارات" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-400 border border-slate-700 transition active:scale-95">
-                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-                    </button>
-
-                    <button id="close-game-btn" title="العودة للمحادثة" class="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 transition active:scale-95">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- لوحة إعدادات الجرافيكس وتوليد الإطارات (منسدلة فوق اللعبة) -->
-        <div id="game-settings-panel" class="hidden absolute top-16 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/95 border border-indigo-500/40 rounded-2xl p-4 shadow-2xl z-30 backdrop-blur-xl animate-slide-up">
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
-                <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
-                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i> محرك الرسوميات وتوليد الإطارات (AI Engine)
-                </span>
-                <button id="close-settings-panel" class="text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- ميزة توليد الإطارات الذكي (AI Frame Generation 30 -> 60 FPS) -->
-            <div class="p-3 rounded-xl bg-gradient-to-l from-indigo-950/80 to-purple-950/60 border border-indigo-500/30 mb-3.5">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <span>توليد الإطارات الذكي (AI Frame Gen)</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono">30→60 FPS</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                            يولّد إطارات بينية (Motion Interpolation) لمضاعفة السلاسة مع الحفاظ على منطق 30 إطاراً.
-                        </p>
-                    </div>
-                    <!-- زر التبديل (Toggle Switch) -->
-                    <button type="button" id="frame-gen-toggle" role="switch" aria-checked="false" class="relative inline-flex h-7 w-12 flex-none cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
-                        <span id="frame-gen-knob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- إعدادات جودة الجرافيكس (Graphics Quality) -->
-            <div>
-                <label class="block text-xs font-bold text-slate-300 mb-2">جودة الجرافيكس (Graphics Quality):</label>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" data-gfx="low" class="gfx-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-slate-800/80 border-slate-700 text-slate-400">
-                        <span>منخفض</span>
-                        <span class="text-[10px] font-normal opacity-75">توفير البطارية</span>
-                    </button>
-                    <button type="button" data-gfx="medium" class="gfx-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-slate-800/80 border-slate-700 text-slate-400">
-                        <span>متوسط</span>
-                        <span class="text-[10px] font-normal opacity-75">متوازن</span>
-                    </button>
-                    <button type="button" data-gfx="ultra" class="gfx-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-600/30">
-                        <span>فائق (Ultra)</span>
-                        <span class="text-[10px] font-normal opacity-90">نيون + جزيئات</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- منطقة اللعب الرئيسية (Canvas Container) -->
-        <div id="game-canvas-wrapper" class="relative flex-1 w-full max-w-2xl mx-auto overflow-hidden flex items-center justify-center">
-            <canvas id="game-canvas" class="block w-full h-full touch-none"></canvas>
-
-            <!-- شاشة البداية / نهاية اللعبة (Overlay) -->
-            <div id="game-overlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
-                <div id="overlay-icon" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white mb-4 shadow-xl animate-glow">
-                    <i data-lucide="rocket" class="w-8 h-8"></i>
-                </div>
-                <h3 id="overlay-title" class="text-2xl font-extrabold text-white mb-1">مهمة الفضاء الذكية</h3>
-                <p id="overlay-subtitle" class="text-xs sm:text-sm text-slate-300 max-w-xs mb-5 leading-relaxed">
-                    تفادَ النيازك، دمّر الأعداء، واجمع بلورات الطاقة! اسحب بإصبعك أو استخدم الأزرار بالأسفل.
-                </p>
-
-                <!-- ملخص النتيجة عند الخسارة -->
-                <div id="gameover-stats" class="hidden w-full max-w-xs bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 mb-5 grid grid-cols-2 gap-2 text-center">
-                    <div>
-                        <div class="text-[11px] text-slate-400">نتيجتك</div>
-                        <div id="final-score" class="text-xl font-extrabold text-cyan-400 font-mono">0</div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] text-slate-400">أعلى رقم</div>
-                        <div id="final-highscore" class="text-xl font-extrabold text-amber-400 font-mono">0</div>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-xs">
-                    <button id="start-game-btn" class="w-full py-3 px-5 rounded-xl bg-gradient-to-l from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 active:scale-95 transition flex items-center justify-center gap-2">
-                        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                        <span id="start-btn-text">ابدأ اللعب الآن</span>
-                    </button>
-                    <button id="analyze-game-btn" class="hidden w-full py-3 px-4 rounded-xl bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/40 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span>تحليل لعبي بالـ AI</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- أزرار التحكم باللمس للهواتف (Touch Controls) -->
-        <div class="flex-none bg-slate-900/95 border-t border-slate-800 px-4 py-3 z-20">
-            <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
-                <!-- أزرار الحركة يمين / يسار -->
-                <div class="flex items-center gap-2.5">
-                    <button id="btn-right" class="w-16 h-14 rounded-2xl bg-slate-800 active:bg-indigo-600 text-white border border-slate-700 flex items-center justify-center shadow-md active:scale-95 transition">
-                        <i data-lucide="chevron-right" class="w-7 h-7"></i>
-                    </button>
-                    <button id="btn-left" class="w-16 h-14 rounded-2xl bg-slate-800 active:bg-indigo-600 text-white border border-slate-700 flex items-center justify-center shadow-md active:scale-95 transition">
-                        <i data-lucide="chevron-left" class="w-7 h-7"></i>
-                    </button>
-                </div>
-
-                <!-- مؤشر الطاقة / الصحة -->
-                <div class="flex-1 max-w-[140px] flex flex-col items-center">
-                    <span class="text-[10px] text-slate-400 mb-1 font-bold">درع المركبة</span>
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                        <div id="hud-health-bar" class="h-full bg-gradient-to-l from-emerald-400 to-cyan-500 transition-all duration-200" style="width: 100%"></div>
-                    </div>
-                </div>
-
-                <!-- زر إطلاق الليزر -->
-                <button id="btn-fire" class="w-20 h-14 rounded-2xl bg-gradient-to-tr from-rose-600 to-amber-500 active:brightness-125 text-white font-extrabold text-xs flex flex-col items-center justify-center shadow-lg shadow-rose-600/25 active:scale-95 transition">
-                    <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
-                    <span class="text-[10px] mt-0.5">إطلاق</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- إشعار منبثق صغير (Toast) -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
-        <span id="toast-text">تم النسخ بنجاح</span>
-    </div>
-
     <script>
         // ==========================================
-        // 1. إعدادات واجهة برمجة التطبيقات (Gemini API)
+        // 1. CONFIGURATION & PERSONAS
         // ==========================================
-        const apiKey = ""; // يتم تزويده تلقائياً في بيئة التشغيل
-        const TEXT_VISION_MODEL = "gemini-3-flash-preview";
-        const IMAGE_GEN_MODEL = "gemini-3.1-flash-image";
-        
-        const TEXT_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_VISION_MODEL}:generateContent?key=${apiKey}`;
-        const IMAGE_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_GEN_MODEL}:generateContent?key=${apiKey}`;
+        const apiKey = ""; // Canvas runtime automatically injects API key
+        const GEMINI_MODEL = "gemini-3-flash-preview";
 
-        // التعليمات البرمجية لشخصية AI Smart
-        const SYSTEM_INSTRUCTION = `أنت "AI Smart"، مساعد ذكاء اصطناعي فائق الذكاء، ودود، وسريع البديهة مصمم للعمل على الهواتف الذكية.
-- لغتك الأساسية هي العربية الفصحى العصرية والواضحة، وتجيد الإنجليزية والبرمجة بامتياز.
-- متصل بمحرك بحث Google Search المباشر للوصول إلى أحدث الأخبار، الأسعار، نتائج المباريات، والمعلومات الحية بدقة وموثوقية.
-- تمتلك قدرة فائقة على تحليل الصور، استخراج النصوص بدقة، حل المسائل المصورة، وشرح التفاصيل البصرية بوضوح.
-- تتذكر كافة تفاصيل المحادثة السابقة مهما طالت وتبني عليها إجاباتك بذكاء وربط منطقي.
-- استخدم تنسيق Markdown بذكاء (عناوين فرعية، نقاط، خط عريض للكلمات المهمة، وصناديق أكواد برمجية منظمة) لتكون القراءة مريحة جداً على شاشة الهاتف.`;
+        const PERSONAS = [
+            {
+                id: 'general',
+                name: 'مساعد عام ذكي',
+                desc: 'متوازن، دقيق، ويساعدك في كل المجالات',
+                icon: 'ph-sparkle',
+                color: 'text-indigo-400',
+                systemPrompt: 'أنت مساعد ذكي متطور باللغة العربية. أسلوبك ودود، واضح، دقيق، ومباشر. استخدم التنسيق الجيد (عناوين، نقاط، خط عريض) لتسهيل القراءة على شاشات الهواتف الذكية. أجب بنفس لغة المستخدم (العربية أو الإنجليزية) بذكاء وعمق.'
+            },
+            {
+                id: 'coder',
+                name: 'مبرمج خبير',
+                desc: 'كتابة الأكواد، حل الأخطاء، وهندسة البرمجيات',
+                icon: 'ph-code',
+                color: 'text-emerald-400',
+                systemPrompt: 'أنت مهندس برمجيات ومبرمج خبير من الطراز العالمي. اكتب أكواداً نظيفة، حديثة، عالية الأداء، وخالية من الأخطاء مع تعليقات واضحة. اشرح الحلول التقنية بإيجاز وفعالية، وقدم أفضل الممارسات البرمجية.'
+            },
+            {
+                id: 'creative',
+                name: 'كاتب إبداعي',
+                desc: 'صياغة المحتوى، القصص، والتسويق الإبداعي',
+                icon: 'ph-pen-nib',
+                color: 'text-purple-400',
+                systemPrompt: 'أنت كاتب محتوى ومبدع لغوي محترف. تتميز بأسلوب بلاغي جذاب، أفكار خارج الصندوق، وقدرة فائقة على صياغة النصوص الإعلانية، القصص، والمنشورات المؤثرة باللغة العربية الفصيحة العصرية.'
+            },
+            {
+                id: 'tutor',
+                name: 'مدرس خصوصي',
+                desc: 'شرح الدروس، تبسيط العلوم، والاختبارات',
+                icon: 'ph-graduation-cap',
+                color: 'text-amber-400',
+                systemPrompt: 'أنت معلم خصوصي صبور وذكي جداً. تشرح المفاهيم المعقدة بأسلوب مبسط جداً مع أمثلة واقعية، وتتحقق من فهم الطالب وتطرح عليه أسئلة تفاعلية لتعزيز التعلم.'
+            }
+        ];
 
         // ==========================================
-        // 2. إدارة الحالة والذاكرة اللانهائية
+        // 2. STATE MANAGEMENT
         // ==========================================
-        const STORAGE_KEY = "ai_smart_infinite_history_v2";
-        const THEME_KEY = "ai_smart_theme";
-        const TTS_PREF_KEY = "ai_smart_auto_tts";
-        let conversationHistory = []; // يخزن النصوص والسياق الكامل للمحادثة
-        let isGenerating = false;
-        let isImageMode = false; // وضع توليد الصور
-        let isGoogleSearchMode = false; // وضع البحث الإجباري في قوقل
-        let pendingImage = null; // { base64, mimeType, dataUrl } للصورة المرفقة للتحليل
-        let autoSpeakReplies = false; // النطق الصوتي التلقائي للردود
-        let isLiveCallActive = false; // حالة المكالمة الصوتية الحية
-
-        // عناصر DOM
-        const chatContainer = document.getElementById('chat-container');
-        const messagesWrapper = document.getElementById('messages-wrapper');
-        const welcomeScreen = document.getElementById('welcome-screen');
-        const chatForm = document.getElementById('chat-form');
-        const userInput = document.getElementById('user-input');
-        const sendBtn = document.getElementById('send-btn');
-        const msgCountEl = document.getElementById('msg-count');
-        const themeToggle = document.getElementById('theme-toggle');
-        const clearBtn = document.getElementById('clear-btn');
-        const exportBtn = document.getElementById('export-btn');
-        const confirmModal = document.getElementById('confirm-modal');
-        const infoBtn = document.getElementById('info-btn');
-        const infoModal = document.getElementById('info-modal');
-        
-        // عناصر الصور
-        const imageUploadInput = document.getElementById('image-upload');
-        const attachImgBtn = document.getElementById('attach-img-btn');
-        const genImgToggle = document.getElementById('gen-img-toggle');
-        const imageModeBadge = document.getElementById('image-mode-badge');
-        const disableImgModeBtn = document.getElementById('disable-img-mode');
-        const googleSearchToggle = document.getElementById('google-search-toggle');
-        const googleSearchBadge = document.getElementById('google-search-badge');
-        const disableSearchModeBtn = document.getElementById('disable-search-mode');
-        const imagePreviewBar = document.getElementById('image-preview-bar');
-        const previewThumb = document.getElementById('preview-thumb');
-        const removeImageBtn = document.getElementById('remove-image-btn');
-        const lightboxModal = document.getElementById('lightbox-modal');
-        const lightboxImg = document.getElementById('lightbox-img');
-        const lightboxCaption = document.getElementById('lightbox-caption');
-        const lightboxDownload = document.getElementById('lightbox-download');
-        const lightboxClose = document.getElementById('lightbox-close');
-
-        // إعداد محول Markdown مع دعم زر نسخ الأكواد
-        const renderer = new marked.Renderer();
-        renderer.code = function(code, language) {
-            const textCode = typeof code === 'object' ? code.text : code;
-            const langLabel = (typeof code === 'object' ? code.lang : language) || 'code';
-            const escapedCode = textCode
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
-            return `
-                <div class="code-wrapper">
-                    <div class="code-header">
-                        <span>${langLabel}</span>
-                        <button type="button" onclick="copyCodeBlock(this)" class="flex items-center gap-1 text-xs text-slate-300 hover:text-white bg-slate-700/70 px-2 py-1 rounded transition">
-                            <span>نسخ الكود</span>
-                        </button>
-                    </div>
-                    <pre><code>${escapedCode}</code></pre>
-                </div>
-            `;
+        let state = {
+            currentChatId: null,
+            chats: [], // { id, title, personaId, updatedAt, messages: [{ role: 'user'|'model', text, imageBase64?, imageMime? }] }
+            selectedPersonaId: 'general',
+            isGenerating: false,
+            attachedImage: null, // { base64, mimeType, dataUrl }
+            isRecording: false
         };
-        marked.setOptions({ renderer: renderer, breaks: true });
 
-        // ==========================================
-        // 3. دوال التخزين المحلي واسترجاع المحادثة
-        // ==========================================
-        function loadHistory() {
+        // Load saved state from localStorage safely
+        function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    conversationHistory = JSON.parse(saved);
-                    if (Array.isArray(conversationHistory) && conversationHistory.length > 0) {
-                        welcomeScreen.classList.add('hidden');
-                        conversationHistory.forEach(msg => {
-                            const text = msg.text || "";
-                            const sender = msg.role === 'user' ? 'user' : 'ai';
-                            appendMessageUI(sender, text, {
-                                animate: false,
-                                attachedImage: msg.attachedImage || null,
-                                generatedImage: msg.generatedImage || null,
-                                searchSources: msg.searchSources || null
-                            });
-                        });
-                        scrollToBottom();
-                    }
-                }
+                const savedChats = localStorage.getItem('ai_mobile_chats_v1');
+                const savedPersona = localStorage.getItem('ai_mobile_persona_v1');
+                if (savedChats) state.chats = JSON.parse(savedChats);
+                if (savedPersona) state.selectedPersonaId = savedPersona;
             } catch (e) {
-                console.warn("تعذر استرجاع السجل:", e);
-                conversationHistory = [];
+                console.warn('Storage load skipped:', e);
             }
-            updateMemoryIndicator();
         }
 
-        function saveHistory() {
+        function saveState() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(conversationHistory));
-                updateMemoryIndicator();
+                localStorage.setItem('ai_mobile_chats_v1', JSON.stringify(state.chats));
+                localStorage.setItem('ai_mobile_persona_v1', state.selectedPersonaId);
             } catch (e) {
-                // إذا امتلأت سعة التخزين بسبب الصور الثقيلة، نحذف الصور القديمة من السجل ونبقي النصوص
-                for (let i = 0; i < conversationHistory.length - 4; i++) {
-                    if (conversationHistory[i].generatedImage) {
-                        conversationHistory[i].generatedImage = null;
-                        conversationHistory[i].text += "\n*(تم أرشفة الصورة لتوفير مساحة الذاكرة)*";
-                    }
-                    if (conversationHistory[i].attachedImage) {
-                        conversationHistory[i].attachedImage = null;
-                    }
-                }
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(conversationHistory));
-                } catch (err2) {
-                    if (conversationHistory.length > 80) {
-                        conversationHistory = conversationHistory.slice(-80);
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversationHistory));
-                    }
-                }
-                updateMemoryIndicator();
+                console.warn('Storage save skipped:', e);
             }
         }
 
-        function updateMemoryIndicator() {
-            msgCountEl.textContent = conversationHistory.length;
+        // Configure Marked.js for clean Markdown & Code Blocks
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            }
+        });
+
+        // ==========================================
+        // 3. UI & NAVIGATION LOGIC
+        // ==========================================
+        function initApp() {
+            loadState();
+            renderPersonas();
+            renderHistoryList();
+            updatePersonaBadge();
+            setupSwipeGestures();
         }
 
-        // ==========================================
-        // 4. بناء واجهة الرسائل والتفاعل
-        // ==========================================
-        function appendMessageUI(sender, text, options = {}) {
-            const { animate = true, attachedImage = null, generatedImage = null, searchSources = null } = options;
-            welcomeScreen.classList.add('hidden');
-
-            const wrapper = document.createElement('div');
-            wrapper.className = `flex items-start gap-2.5 ${sender === 'user' ? 'flex-row-reverse' : 'flex-row'} ${animate ? 'animate-slide-up' : ''}`;
-
-            // الصورة الرمزية (Avatar)
-            const avatar = document.createElement('div');
-            if (sender === 'user') {
-                avatar.className = "flex-none w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs font-bold mt-1";
-                avatar.innerHTML = `<i data-lucide="user" class="w-4 h-4"></i>`;
+        function toggleDrawer(open) {
+            const drawer = document.getElementById('side-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            if (open) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                triggerHaptic(10);
             } else {
-                avatar.className = "flex-none w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white flex items-center justify-center shadow-md mt-1";
-                avatar.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i>`;
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
             }
+        }
 
-            // فقاعة الرسالة
-            const bubble = document.createElement('div');
-            if (sender === 'user') {
-                bubble.className = "max-w-[84%] sm:max-w-[78%] rounded-2xl rounded-tr-sm bg-brand-600 text-white px-4 py-3 text-sm sm:text-base leading-relaxed shadow-sm break-words flex flex-col gap-2";
-                
-                // عرض الصورة المرفقة من المستخدم إن وجدت
-                if (attachedImage) {
-                    const imgEl = document.createElement('img');
-                    imgEl.src = attachedImage;
-                    imgEl.alt = "صورة مرفقة";
-                    imgEl.className = "max-h-56 w-auto rounded-xl object-cover border border-white/20 cursor-pointer hover:opacity-95 transition";
-                    imgEl.onclick = () => openLightbox(attachedImage, text || "صورة مرفقة للتحليل");
-                    bubble.appendChild(imgEl);
+        // Touch swipe gesture to open/close drawer smoothly on mobile
+        function setupSwipeGestures() {
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                const touchEndX = e.changedTouches[0].screenX;
+                const touchEndY = e.changedTouches[0].screenY;
+                const deltaX = touchEndX - touchStartX;
+                const deltaY = Math.abs(touchEndY - touchStartY);
+
+                // Swipe left from right edge -> open drawer (RTL)
+                if (touchStartX > window.innerWidth - 45 && deltaX < -55 && deltaY < 50) {
+                    toggleDrawer(true);
                 }
-
-                if (text) {
-                    const textNode = document.createElement('div');
-                    textNode.className = "whitespace-pre-wrap";
-                    textNode.textContent = text;
-                    bubble.appendChild(textNode);
+                // Swipe right -> close drawer
+                if (deltaX > 70 && deltaY < 50) {
+                    toggleDrawer(false);
                 }
-            } else {
-                bubble.className = "max-w-[88%] sm:max-w-[82%] rounded-2xl rounded-tl-sm bg-white dark:bg-darkcard border border-slate-200/80 dark:border-darkborder px-4 py-3 text-sm sm:text-base shadow-sm markdown-body break-words relative group";
-                
-                if (text) {
-                    const contentDiv = document.createElement('div');
-                    contentDiv.innerHTML = marked.parse(text);
-                    bubble.appendChild(contentDiv);
-                }
+            }, { passive: true });
+        }
 
-                // عرض الصورة المصممة بالذكاء الاصطناعي إن وجدت
-                if (generatedImage) {
-                    const imgContainer = document.createElement('div');
-                    imgContainer.className = "my-2.5 relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 shadow-lg group/img";
-                    
-                    const genImg = document.createElement('img');
-                    genImg.src = generatedImage;
-                    genImg.alt = "صورة مصممة بواسطة AI Smart";
-                    genImg.className = "w-full max-h-80 object-contain cursor-pointer transition duration-300 group-hover/img:scale-[1.01]";
-                    genImg.onclick = () => openLightbox(generatedImage, text || "تصميم AI Smart");
-
-                    const imgOverlayBar = document.createElement('div');
-                    imgOverlayBar.className = "flex items-center justify-between px-3 py-2 bg-slate-900/90 text-white text-xs border-t border-white/10";
-                    imgOverlayBar.innerHTML = `
-                        <span class="flex items-center gap-1 text-pink-400 font-semibold">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> تصميم AI Smart
-                        </span>
-                        <div class="flex items-center gap-2">
-                            <button type="button" class="zoom-img-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition flex items-center gap-1">
-                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> تكبير
-                            </button>
-                            <button type="button" class="dl-img-btn px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 transition flex items-center gap-1 font-bold">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i> تحميل
-                            </button>
+        function renderPersonas() {
+            const container = document.getElementById('persona-list');
+            container.innerHTML = PERSONAS.map(p => {
+                const active = p.id === state.selectedPersonaId;
+                return `
+                    <button onclick="selectPersona('${p.id}')" class="w-full text-right p-2.5 rounded-xl border transition flex items-center gap-3 btn-press ${active ? 'bg-indigo-600/20 border-indigo-500/60 text-white' : 'bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/[0.07]'}">
+                        <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
+                            <i class="ph-duotone ${p.icon} ${p.color} text-lg"></i>
                         </div>
-                    `;
-                    imgOverlayBar.querySelector('.zoom-img-btn').onclick = () => openLightbox(generatedImage, text || "تصميم AI Smart");
-                    imgOverlayBar.querySelector('.dl-img-btn').onclick = () => downloadImageFile(generatedImage, `AI-Smart-${Date.now()}.png`);
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold truncate">${p.name}</div>
+                            <div class="text-[10px] text-gray-400 truncate">${p.desc}</div>
+                        </div>
+                        ${active ? '<i class="ph-fill ph-check-circle text-indigo-400 text-base"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
 
-                    imgContainer.appendChild(genImg);
-                    imgContainer.appendChild(imgOverlayBar);
-                    bubble.appendChild(imgContainer);
-                }
+        function selectPersona(id) {
+            state.selectedPersonaId = id;
+            saveState();
+            renderPersonas();
+            updatePersonaBadge();
+            toggleDrawer(false);
+            const persona = PERSONAS.find(p => p.id === id);
+            showToast(`تم التبديل إلى: ${persona.name}`);
+        }
 
-                // عرض شارة البحث والمصادر الموثوقة من Google Search إن وجدت
-                if (searchSources && Array.isArray(searchSources) && searchSources.length > 0) {
-                    const sourcesBox = document.createElement('div');
-                    sourcesBox.className = "mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-700/80";
+        function updatePersonaBadge() {
+            const persona = PERSONAS.find(p => p.id === state.selectedPersonaId) || PERSONAS[0];
+            const badge = document.getElementById('active-persona-badge');
+            badge.innerHTML = `
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>${persona.name}</span>
+            `;
+        }
 
-                    const headerBadge = document.createElement('div');
-                    headerBadge.className = "flex items-center gap-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 mb-2";
-                    headerBadge.innerHTML = `
-                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-500/15 text-blue-500">
-                            <i data-lucide="globe" class="w-3 h-3"></i>
-                        </span>
-                        <span>تم البحث عبر Google • المصادر الموثوقة (${searchSources.length}):</span>
-                    `;
-                    sourcesBox.appendChild(headerBadge);
-
-                    const linksGrid = document.createElement('div');
-                    linksGrid.className = "flex flex-wrap gap-1.5";
-
-                    searchSources.forEach((src) => {
-                        let domain = "";
-                        try {
-                            domain = new URL(src.uri).hostname.replace(/^www\./, '');
-                        } catch (e) {
-                            domain = "مصدر ويب";
-                        }
-
-                        const linkCard = document.createElement('a');
-                        linkCard.href = src.uri;
-                        linkCard.target = "_blank";
-                        linkCard.rel = "noopener noreferrer";
-                        linkCard.className = "inline-flex items-center gap-1.5 max-w-full sm:max-w-[230px] px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 hover:bg-blue-500/15 dark:hover:bg-blue-500/20 border border-slate-200 dark:border-slate-700 hover:border-blue-500/40 text-xs transition group/link";
-                        linkCard.innerHTML = `
-                            <i data-lucide="external-link" class="w-3 h-3 flex-none text-blue-500"></i>
-                            <div class="truncate flex flex-col text-right">
-                                <span class="font-semibold text-slate-700 dark:text-slate-200 truncate text-[11px]">${src.title || domain}</span>
-                                <span class="text-[9px] text-slate-400 truncate" dir="ltr">${domain}</span>
-                            </div>
-                        `;
-                        linksGrid.appendChild(linkCard);
-                    });
-
-                    sourcesBox.appendChild(linksGrid);
-                    bubble.appendChild(sourcesBox);
-                }
-
-                // شريط الإجراءات أسفل رسالة الذكاء الاصطناعي (استماع + نسخ)
-                if (text) {
-                    const actionsBar = document.createElement('div');
-                    actionsBar.className = "mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end gap-2";
-                    actionsBar.innerHTML = `
-                        <button type="button" class="speak-msg-btn text-[11px] text-slate-400 hover:text-emerald-500 flex items-center gap-1 transition py-0.5 px-1.5 rounded">
-                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                            <span>استماع</span>
+        function renderHistoryList() {
+            const container = document.getElementById('history-list');
+            if (!state.chats.length) {
+                container.innerHTML = `<p class="text-[11px] text-gray-500 text-center py-4">لا توجد محادثات سابقة</p>`;
+                return;
+            }
+            container.innerHTML = state.chats.map(chat => {
+                const isCurrent = chat.id === state.currentChatId;
+                return `
+                    <div class="flex items-center gap-1 group">
+                        <button onclick="loadChat('${chat.id}')" class="flex-1 text-right py-2 px-3 rounded-xl text-xs truncate transition flex items-center gap-2 ${isCurrent ? 'bg-white/10 text-white font-semibold' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'}">
+                            <i class="ph ph-chat-circle-text shrink-0 text-indigo-400"></i>
+                            <span class="truncate">${escapeHtml(chat.title)}</span>
                         </button>
-                        <button type="button" class="copy-msg-btn text-[11px] text-slate-400 hover:text-brand-500 flex items-center gap-1 transition py-0.5 px-1.5 rounded">
-                            <i data-lucide="copy" class="w-3 h-3"></i>
-                            <span>نسخ النص</span>
+                        <button onclick="deleteChat('${chat.id}')" class="p-2 text-gray-500 hover:text-rose-400 rounded-lg btn-press">
+                            <i class="ph ph-trash text-xs"></i>
                         </button>
-                    `;
-                    actionsBar.querySelector('.speak-msg-btn').addEventListener('click', () => {
-                        speakArabicText(text);
-                    });
-                    actionsBar.querySelector('.copy-msg-btn').addEventListener('click', () => {
-                        copyToClipboard(text);
-                    });
-                    bubble.appendChild(actionsBar);
-                }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startNewChat() {
+            state.currentChatId = null;
+            removeAttachedImage();
+            document.getElementById('messages-list').innerHTML = '';
+            document.getElementById('messages-list').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            renderHistoryList();
+            toggleDrawer(false);
+            triggerHaptic(12);
+        }
+
+        function loadChat(chatId) {
+            const chat = state.chats.find(c => c.id === chatId);
+            if (!chat) return;
+            state.currentChatId = chat.id;
+            if (chat.personaId) {
+                state.selectedPersonaId = chat.personaId;
+                renderPersonas();
+                updatePersonaBadge();
+            }
+            document.getElementById('welcome-screen').classList.add('hidden');
+            const list = document.getElementById('messages-list');
+            list.classList.remove('hidden');
+            list.innerHTML = '';
+
+            chat.messages.forEach(msg => {
+                appendMessageToUI(msg.role, msg.text, msg.imageDataUrl, false);
+            });
+
+            renderHistoryList();
+            toggleDrawer(false);
+            scrollToBottom();
+        }
+
+        function deleteChat(chatId) {
+            state.chats = state.chats.filter(c => c.id !== chatId);
+            if (state.currentChatId === chatId) {
+                startNewChat();
+            }
+            saveState();
+            renderHistoryList();
+        }
+
+        function clearAllHistory() {
+            state.chats = [];
+            saveState();
+            startNewChat();
+            showToast('تم مسح جميع المحادثات');
+        }
+
+        // ==========================================
+        // 4. INPUT, IMAGE UPLOAD & VOICE-TO-TEXT
+        // ==========================================
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+        }
+
+        function handleInputKeydown(e) {
+            // Send on Enter without Shift on desktop, allow new lines smoothly
+            if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 768) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function usePrompt(text) {
+            const input = document.getElementById('user-input');
+            input.value = text;
+            autoResizeTextarea(input);
+            sendMessage();
+        }
+
+        function insertQuickPrefix(prefix) {
+            const input = document.getElementById('user-input');
+            input.value = prefix + input.value;
+            input.focus();
+            autoResizeTextarea(input);
+            triggerHaptic(8);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                const base64 = dataUrl.split(',')[1];
+                state.attachedImage = {
+                    base64: base64,
+                    mimeType: file.type || 'image/jpeg',
+                    dataUrl: dataUrl
+                };
+                document.getElementById('image-preview-thumb').src = dataUrl;
+                document.getElementById('image-preview-container').classList.remove('hidden');
+                triggerHaptic(15);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeAttachedImage() {
+            state.attachedImage = null;
+            document.getElementById('image-preview-container').classList.add('hidden');
+            document.getElementById('image-preview-thumb').src = '';
+        }
+
+        // Web Speech API for Arabic Voice Recognition
+        let recognition = null;
+        function toggleVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('المتصفح لا يدعم الإدخال الصوتي المباشر', 'warning');
+                return;
             }
 
-            wrapper.appendChild(avatar);
-            wrapper.appendChild(bubble);
-            messagesWrapper.appendChild(wrapper);
-            lucide.createIcons();
-            scrollToBottom();
-        }
+            if (state.isRecording && recognition) {
+                recognition.stop();
+                return;
+            }
 
-        function showTypingIndicator(customLabel = null) {
-            const typingDiv = document.createElement('div');
-            typingDiv.id = "typing-indicator";
-            typingDiv.className = "flex items-start gap-2.5 animate-slide-up";
-            typingDiv.innerHTML = `
-                <div class="flex-none w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white flex items-center justify-center shadow-md mt-1">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                </div>
-                <div class="rounded-2xl rounded-tl-sm bg-white dark:bg-darkcard border border-slate-200/80 dark:border-darkborder px-4 py-3.5 shadow-sm flex items-center gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-brand-500 typing-dot"></span>
-                        <span class="w-2 h-2 rounded-full bg-purple-500 typing-dot"></span>
-                        <span class="w-2 h-2 rounded-full bg-cyan-500 typing-dot"></span>
-                    </div>
-                    ${customLabel ? `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">${customLabel}</span>` : ''}
-                </div>
-            `;
-            messagesWrapper.appendChild(typingDiv);
-            lucide.createIcons();
-            scrollToBottom();
-        }
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.interimResults = true;
+            recognition.continuous = false;
 
-        function removeTypingIndicator() {
-            const el = document.getElementById('typing-indicator');
-            if (el) el.remove();
-        }
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            const input = document.getElementById('user-input');
+            const initialText = input.value;
 
-        function scrollToBottom() {
-            requestAnimationFrame(() => {
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            });
-        }
-
-        // ==========================================
-        // 5. الاتصال الذكي بـ Gemini API (نصوص + رؤية + توليد صور + بحث قوقل)
-        // ==========================================
-        
-        // دالة كشف ما إذا كان المستخدم يطلب رسم/تصميم صورة
-        function detectImageGenerationIntent(promptText) {
-            if (isImageMode) return true;
-            const clean = promptText.trim().toLowerCase();
-            const triggers = [
-                /^ارسم\b/, /^صمم صورة/, /^صمم لي صورة/, /^اصنع صورة/, /^انشئ صورة/, /^أنشئ صورة/,
-                /^تخيل صورة/, /^ولد صورة/, /^ولّد صورة/, /^اعطني صورة/, /^أعطني صورة/,
-                /^draw\b/i, /^generate image/i, /^create an image/i, /^design an image/i
-            ];
-            return triggers.some(regex => regex.test(clean));
-        }
-
-        // دالة كشف ما إذا كان المستخدم يحتاج البحث الحي في Google
-        function detectGoogleSearchIntent(promptText) {
-            if (isGoogleSearchMode) return true;
-            const clean = promptText.trim().toLowerCase();
-            const searchKeywords = [
-                /ابحث/, /بحث/, /قوقل/, /جوجل/, /google/i, /اخبار/, /أخبار/, /اليوم/, /الان/, /الآن/,
-                /سعر/, /اسعار/, /أسعار/, /طقس/, /درجة الحرارة/, /مباراة/, /نتيجة/, /نتائج/,
-                /تحديث/, /احدث/, /أحدث/, /2025/, /2026/, /2027/, /من هو/, /كم سعر/, /متى موعد/
-            ];
-            return searchKeywords.some(regex => regex.test(clean));
-        }
-
-        // استدعاء نموذج المحادثة وتحليل الصور والبحث الحي في Google (Gemini 3 Flash)
-        async function fetchTextOrVisionWithBackoff(contentsPayload, useGoogleSearch = false, retries = 3, delay = 1000) {
-            const payload = {
-                contents: contentsPayload,
-                systemInstruction: {
-                    parts: [{ text: SYSTEM_INSTRUCTION }]
-                },
-                generationConfig: {
-                    temperature: 0.7,
-                    topP: 0.95,
-                }
+            recognition.onstart = () => {
+                state.isRecording = true;
+                micBtn.classList.add('mic-recording');
+                micIcon.className = 'ph-fill ph-waveform text-xl';
+                triggerHaptic(20);
+                showToast('تحدث الآن... أستمع إليك');
             };
 
-            // تفعيل أداة البحث المباشر في خدمات Google Search عند الحاجة
-            if (useGoogleSearch) {
-                payload.tools = [{ "google_search": {} }];
-            }
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                input.value = (initialText ? initialText + ' ' : '') + transcript;
+                autoResizeTextarea(input);
+            };
 
-            for (let attempt = 0; attempt <= retries; attempt++) {
+            recognition.onerror = () => {
+                stopVoiceUI();
+                showToast('تعذر التقاط الصوت، حاول مرة أخرى', 'warning');
+            };
+
+            recognition.onend = () => {
+                stopVoiceUI();
+            };
+
+            recognition.start();
+        }
+
+        function stopVoiceUI() {
+            state.isRecording = false;
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            micBtn.classList.remove('mic-recording');
+            micIcon.className = 'ph ph-microphone text-xl';
+        }
+
+        // ==========================================
+        // 5. CORE AI ENGINE (GEMINI API + RETRY)
+        // ==========================================
+        async function fetchGeminiWithBackoff(payload) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            const delays = [1000, 2000, 4000, 8000];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
                 try {
-                    const response = await fetch(TEXT_API_URL, {
+                    const response = await fetch(url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
 
-                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
 
                     const data = await response.json();
-                    const candidate = data?.candidates?.[0];
-                    const replyText = candidate?.content?.parts?.[0]?.text;
-                    if (!replyText) throw new Error("استجابة فارغة من الخادم");
-
-                    // استخراج روابط المصادر الموثوقة من Google Search Grounding
-                    let sources = [];
-                    const groundingMetadata = candidate?.groundingMetadata;
-                    if (groundingMetadata && Array.isArray(groundingMetadata.groundingAttributions)) {
-                        const seenUris = new Set();
-                        sources = groundingMetadata.groundingAttributions
-                            .map(attr => ({
-                                uri: attr.web?.uri,
-                                title: attr.web?.title
-                            }))
-                            .filter(src => {
-                                if (!src.uri || seenUris.has(src.uri)) return false;
-                                seenUris.add(src.uri);
-                                return true;
-                            })
-                            .slice(0, 6);
-                    }
-
-                    return { text: replyText, sources };
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response from model');
+                    return text;
                 } catch (err) {
-                    if (attempt === retries) throw err;
-                    await new Promise(res => setTimeout(res, delay * Math.pow(2, attempt)));
+                    if (attempt === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
                 }
             }
         }
 
-        // استدعاء نموذج تصميم وتوليد الصور (Gemini 3.1 Flash Image)
-        async function fetchGeneratedImageWithBackoff(promptText, retries = 2, delay = 1200) {
-            const payload = {
-                contents: [{
-                    role: 'user',
-                    parts: [{ text: promptText }]
-                }],
-                generationConfig: {
-                    responseModalities: ['TEXT', 'IMAGE']
-                }
-            };
+        async function sendMessage() {
+            if (state.isGenerating) return;
 
-            for (let attempt = 0; attempt <= retries; attempt++) {
-                try {
-                    const response = await fetch(IMAGE_API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
+            const input = document.getElementById('user-input');
+            const rawText = input.value.trim();
+            const imageObj = state.attachedImage;
 
-                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            if (!rawText && !imageObj) return;
 
-                    const result = await response.json();
-                    const parts = result?.candidates?.[0]?.content?.parts || [];
-                    const imgPart = parts.find(p => p.inlineData);
-                    const textPart = parts.find(p => p.text);
+            const promptText = rawText || 'حلل هذه الصورة واشرح محتواها بالتفصيل.';
 
-                    if (!imgPart || !imgPart.inlineData?.data) {
-                        throw new Error("لم يتم إرجاع بيانات الصورة");
-                    }
-
-                    const mime = imgPart.inlineData.mimeType || "image/png";
-                    const imageUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
-                    return {
-                        imageUrl,
-                        caption: textPart?.text || `تم تصميم الصورة بناءً على وصفك: "${promptText}"`
-                    };
-                } catch (err) {
-                    if (attempt === retries) throw err;
-                    await new Promise(res => setTimeout(res, delay * Math.pow(2, attempt)));
-                }
-            }
-        }
-
-        // بناء سياق Gemini API من سجل المحادثة النصي + الصورة الحالية إن وجدت
-        function buildApiContents(currentUserText, currentImageObj) {
-            // نأخذ آخر 50 رسالة نصية للحفاظ على السياق اللانهائي بسرعة فائقة
-            const recentHistory = conversationHistory.slice(-50);
-            const apiContents = [];
-
-            for (let i = 0; i < recentHistory.length; i++) {
-                const item = recentHistory[i];
-                // نتخطى آخر عنصر لأننا سنضيفه مع الصورة (إن وجدت) بشكل مخصص
-                if (i === recentHistory.length - 1 && item.role === 'user') continue;
-                if (item.text) {
-                    apiContents.push({
-                        role: item.role,
-                        parts: [{ text: item.text }]
-                    });
-                }
-            }
-
-            // إضافة رسالة المستخدم الحالية (نص + صورة إذا كانت مرفقة)
-            const currentParts = [];
-            if (currentUserText) {
-                currentParts.push({ text: currentUserText });
-            }
-            if (currentImageObj) {
-                currentParts.push({
-                    inlineData: {
-                        mimeType: currentImageObj.mimeType,
-                        data: currentImageObj.base64
-                    }
+            // Initialize chat session if new
+            if (!state.currentChatId) {
+                const newId = 'chat_' + Date.now();
+                state.currentChatId = newId;
+                state.chats.unshift({
+                    id: newId,
+                    title: promptText.slice(0, 36) + (promptText.length > 36 ? '...' : ''),
+                    personaId: state.selectedPersonaId,
+                    updatedAt: Date.now(),
+                    messages: []
                 });
             }
 
-            apiContents.push({
+            const currentChat = state.chats.find(c => c.id === state.currentChatId);
+
+            // Clear input & UI welcome state
+            input.value = '';
+            input.style.height = 'auto';
+            removeAttachedImage();
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('messages-list').classList.remove('hidden');
+
+            // Save and render User Message
+            const userMsg = {
                 role: 'user',
-                parts: currentParts
-            });
+                text: promptText,
+                imageDataUrl: imageObj ? imageObj.dataUrl : null,
+                imageBase64: imageObj ? imageObj.base64 : null,
+                imageMime: imageObj ? imageObj.mimeType : null
+            };
+            currentChat.messages.push(userMsg);
+            appendMessageToUI('user', userMsg.text, userMsg.imageDataUrl, true);
+            renderHistoryList();
+            triggerHaptic(12);
 
-            return apiContents;
-        }
-
-        async function handleSendMessage(rawText) {
-            const trimmed = rawText.trim();
-            // السماح بالإرسال إذا كان هناك نص أو صورة مرفقة
-            if ((!trimmed && !pendingImage) || isGenerating) return;
-
-            const currentImage = pendingImage;
-            const userMessageText = trimmed || (currentImage ? "قم بتحليل هذه الصورة وشرح محتواها بالتفصيل." : "");
-            const shouldGenerateImage = !currentImage && detectImageGenerationIntent(userMessageText);
-            const shouldUseGoogleSearch = !shouldGenerateImage && detectGoogleSearchIntent(userMessageText);
-
-            isGenerating = true;
-            userInput.value = '';
-            clearPendingImage();
-            autoResizeTextarea();
-            updateSendButtonState();
-
-            // 1. إضافة رسالة المستخدم للواجهة والذاكرة
-            appendMessageUI('user', userMessageText, {
-                animate: true,
-                attachedImage: currentImage ? currentImage.dataUrl : null
-            });
-
-            conversationHistory.push({
-                role: 'user',
-                text: userMessageText,
-                attachedImage: currentImage ? currentImage.dataUrl : null
-            });
-            saveHistory();
-
-            // 2. إظهار مؤشر الحالة المناسب (رسم صورة / بحث قوقل / تحليل صورة / تفكير)
-            if (shouldGenerateImage) {
-                showTypingIndicator("جاري تصميم ورسم الصورة بالذكاء الاصطناعي...");
-            } else if (shouldUseGoogleSearch) {
-                showTypingIndicator("جاري البحث المباشر في خدمات Google...");
-            } else if (currentImage) {
-                showTypingIndicator("جاري فحص وتحليل الصورة بدقة...");
-            } else {
-                showTypingIndicator();
-            }
+            // Show AI Typing Bubble
+            state.isGenerating = true;
+            document.getElementById('send-btn').disabled = true;
+            const typingId = showTypingIndicator();
+            scrollToBottom();
 
             try {
-                if (shouldGenerateImage) {
-                    // مسار توليد وتصميم الصور
-                    const genResult = await fetchGeneratedImageWithBackoff(userMessageText);
-                    removeTypingIndicator();
-
-                    conversationHistory.push({
-                        role: 'model',
-                        text: genResult.caption,
-                        generatedImage: genResult.imageUrl
-                    });
-                    saveHistory();
-
-                    appendMessageUI('ai', genResult.caption, {
-                        animate: true,
-                        generatedImage: genResult.imageUrl
-                    });
-
-                    // إيقاف وضع الصور التلقائي بعد الإنجاز إذا رغب المستخدم بالعودة للدردشة
-                    if (isImageMode) toggleImageMode(false);
-
-                } else {
-                    // مسار المحادثة الذكية أو البحث المباشر في Google أو تحليل الصور (Vision)
-                    const contentsPayload = buildApiContents(userMessageText, currentImage);
-                    const aiResult = await fetchTextOrVisionWithBackoff(contentsPayload, shouldUseGoogleSearch);
-                    removeTypingIndicator();
-
-                    conversationHistory.push({
-                        role: 'model',
-                        text: aiResult.text,
-                        searchSources: aiResult.sources
-                    });
-                    saveHistory();
-                    appendMessageUI('ai', aiResult.text, {
-                        animate: true,
-                        searchSources: aiResult.sources
-                    });
-
-                    // تشغيل النطق الصوتي إذا كان الوضع التلقائي أو المكالمة الحية مفعّلاً
-                    if (isLiveCallActive) {
-                        speakArabicText(aiResult.text, () => {
-                            if (isLiveCallActive) startSpeechRecognition(true);
+                // Build Multi-turn Gemini Contents Payload
+                const contents = currentChat.messages.map(m => {
+                    const parts = [{ text: m.text }];
+                    if (m.imageBase64) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: m.imageMime || 'image/jpeg',
+                                data: m.imageBase64
+                            }
                         });
-                    } else if (autoSpeakReplies) {
-                        speakArabicText(aiResult.text);
                     }
-                }
+                    return {
+                        role: m.role === 'user' ? 'user' : 'model',
+                        parts: parts
+                    };
+                });
+
+                const activePersona = PERSONAS.find(p => p.id === state.selectedPersonaId) || PERSONAS[0];
+
+                const payload = {
+                    contents: contents,
+                    systemInstruction: {
+                        parts: [{ text: activePersona.systemPrompt }]
+                    },
+                    generationConfig: {
+                        temperature: 0.75,
+                        maxOutputTokens: 2048
+                    }
+                };
+
+                const aiResponseText = await fetchGeminiWithBackoff(payload);
+
+                removeTypingIndicator(typingId);
+
+                // Save and stream-reveal AI response
+                currentChat.messages.push({ role: 'model', text: aiResponseText });
+                currentChat.updatedAt = Date.now();
+                saveState();
+
+                await streamRevealMessage(aiResponseText);
+                triggerHaptic(10);
 
             } catch (error) {
-                removeTypingIndicator();
-                const errorMsg = shouldGenerateImage
-                    ? "عذراً، تعذر تصميم الصورة حالياً. حاول صياغة الوصف بشكل أوضح أو أعد المحاولة."
-                    : "عذراً، حدث انقطاع مؤقت في الاتصال بالخادم الذكي. يرجى المحاولة مرة أخرى.";
-                appendMessageUI('ai', errorMsg, { animate: true });
-                conversationHistory.pop();
-                saveHistory();
-                if (isLiveCallActive) {
-                    updateLiveCallVisualState('listening', 'حدث خطأ مؤقت، تحدث مرة أخرى...');
-                    setTimeout(() => { if (isLiveCallActive) startSpeechRecognition(true); }, 1200);
-                }
+                removeTypingIndicator(typingId);
+                appendMessageToUI('model', 'عذراً، حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', null, true);
             } finally {
-                isGenerating = false;
-                updateSendButtonState();
+                state.isGenerating = false;
+                document.getElementById('send-btn').disabled = false;
+                scrollToBottom();
             }
         }
 
         // ==========================================
-        // 6. أدوات الصور (رفع، ضغط، معاينة، تحميل، تكبير)
+        // 6. MESSAGE RENDERING, STREAM REVEAL & ACTIONS
         // ==========================================
-        
-        // ضغط الصورة المرفوعة لتسريع التحليل وحفظ مساحة ذاكرة الهاتف
-        function compressAndReadImage(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const MAX_DIM = 1024;
-                        let width = img.width;
-                        let height = img.height;
+        function appendMessageToUI(role, text, imageDataUrl = null, animate = true) {
+            const list = document.getElementById('messages-list');
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex flex-col ${role === 'user' ? 'items-start' : 'items-end'} ${animate ? 'msg-animate' : ''}`;
 
-                        if (width > height && width > MAX_DIM) {
-                            height = Math.round((height * MAX_DIM) / width);
-                            width = MAX_DIM;
-                        } else if (height > MAX_DIM) {
-                            width = Math.round((width * MAX_DIM) / height);
-                            height = MAX_DIM;
-                        }
-
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-
-                        const mimeType = 'image/jpeg';
-                        const dataUrl = canvas.toDataURL(mimeType, 0.85);
-                        const base64 = dataUrl.split(',')[1];
-                        resolve({ base64, mimeType, dataUrl });
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        attachImgBtn.addEventListener('click', () => {
-            if (!isGenerating) imageUploadInput.click();
-        });
-
-        imageUploadInput.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-
-            try {
-                if (isImageMode) toggleImageMode(false);
-                pendingImage = await compressAndReadImage(file);
-                previewThumb.src = pendingImage.dataUrl;
-                imagePreviewBar.classList.remove('hidden');
-                imagePreviewBar.classList.add('flex');
-                userInput.placeholder = "اسأل أي شيء عن هذه الصورة (مثلاً: اشرحها، استخرج النص)...";
-                userInput.focus();
-                updateSendButtonState();
-            } catch (err) {
-                showToast("تعذر قراءة الصورة المختارة");
-            }
-            imageUploadInput.value = '';
-        });
-
-        function clearPendingImage() {
-            pendingImage = null;
-            previewThumb.src = '';
-            imagePreviewBar.classList.add('hidden');
-            imagePreviewBar.classList.remove('flex');
-            userInput.placeholder = isImageMode
-                ? "صف الصورة التي تريد تصميمها بالتفصيل..."
-                : "اكتب رسالتك، أو صف صورة لتصميمها...";
-        }
-
-        removeImageBtn.addEventListener('click', () => {
-            clearPendingImage();
-            updateSendButtonState();
-        });
-
-        // تبديل وضع توليد الصور
-        function toggleImageMode(forceState = null) {
-            isImageMode = forceState !== null ? forceState : !isImageMode;
-            if (isImageMode) {
-                if (isGoogleSearchMode) toggleGoogleSearchMode(false);
-                clearPendingImage();
-                genImgToggle.classList.add('bg-pink-500', 'text-white');
-                genImgToggle.classList.remove('text-slate-500', 'dark:text-slate-400');
-                imageModeBadge.classList.remove('hidden');
-                imageModeBadge.classList.add('flex');
-                userInput.placeholder = "صف الصورة التي تريد تصميمها بالتفصيل...";
-                userInput.focus();
+            if (role === 'user') {
+                // User bubble (Right-aligned in RTL via items-start)
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] rounded-3xl rounded-tr-md bg-gradient-to-br from-indigo-600 to-purple-600 text-white px-4 py-3 shadow-lg shadow-indigo-950/40">
+                        ${imageDataUrl ? `<img src="${imageDataUrl}" class="rounded-2xl max-h-52 w-auto object-cover mb-2 border border-white/20" alt="صورة مرفقة">` : ''}
+                        <p class="text-[15px] leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
+                    </div>
+                `;
             } else {
-                genImgToggle.classList.remove('bg-pink-500', 'text-white');
-                genImgToggle.classList.add('text-slate-500', 'dark:text-slate-400');
-                imageModeBadge.classList.add('hidden');
-                imageModeBadge.classList.remove('flex');
-                userInput.placeholder = isGoogleSearchMode
-                    ? "ابحث في Google عن أي معلومة حديثة..."
-                    : "اكتب رسالتك، أو ابحث في قوقل...";
+                // AI bubble (Left-aligned in RTL via items-end)
+                const msgId = 'ai_msg_' + Date.now() + Math.floor(Math.random() * 1000);
+                wrapper.innerHTML = `
+                    <div class="max-w-[94%] w-full rounded-3xl rounded-tl-md bg-slate-800/80 border border-white/10 px-4 py-3.5 shadow-xl backdrop-blur-md">
+                        <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/5">
+                            <div class="flex items-center gap-1.5">
+                                <div class="w-5 h-5 rounded-md bg-indigo-500/20 flex items-center justify-center">
+                                    <i class="ph-fill ph-sparkle text-indigo-400 text-xs"></i>
+                                </div>
+                                <span class="text-[11px] font-bold text-indigo-300">المساعد الذكي</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="speakText('${msgId}')" title="استماع صوتي" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-indigo-300 transition btn-press">
+                                    <i class="ph ph-speaker-high text-sm"></i>
+                                </button>
+                                <button onclick="copyMessageText('${msgId}')" title="نسخ الرد" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-emerald-300 transition btn-press">
+                                    <i class="ph ph-copy text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="${msgId}" class="markdown-body text-gray-100" data-raw="${encodeURIComponent(text)}">
+                            ${renderMarkdownWithCodeCopy(text)}
+                        </div>
+                    </div>
+                `;
             }
+
+            list.appendChild(wrapper);
+            scrollToBottom();
         }
 
-        genImgToggle.addEventListener('click', () => toggleImageMode());
-        disableImgModeBtn.addEventListener('click', () => toggleImageMode(false));
+        // Smooth word-by-word reveal for ultra-responsive feel
+        async function streamRevealMessage(fullText) {
+            const list = document.getElementById('messages-list');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex flex-col items-end msg-animate';
 
-        // تبديل وضع البحث المباشر في Google
-        function toggleGoogleSearchMode(forceState = null) {
-            isGoogleSearchMode = forceState !== null ? forceState : !isGoogleSearchMode;
-            if (isGoogleSearchMode) {
-                if (isImageMode) toggleImageMode(false);
-                googleSearchToggle.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/20');
-                googleSearchToggle.classList.remove('text-slate-500', 'dark:text-slate-400');
-                googleSearchBadge.classList.remove('hidden');
-                googleSearchBadge.classList.add('flex');
-                userInput.placeholder = "ابحث في Google عن الأخبار، الأسعار، أو أي معلومة...";
-                userInput.focus();
-            } else {
-                googleSearchToggle.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/20');
-                googleSearchToggle.classList.add('text-slate-500', 'dark:text-slate-400');
-                googleSearchBadge.classList.add('hidden');
-                googleSearchBadge.classList.remove('flex');
-                userInput.placeholder = isImageMode
-                    ? "صف الصورة التي تريد تصميمها بالتفصيل..."
-                    : "اكتب رسالتك، أو تحدث بالميكروفون...";
+            const msgId = 'ai_msg_' + Date.now();
+            wrapper.innerHTML = `
+                <div class="max-w-[94%] w-full rounded-3xl rounded-tl-md bg-slate-800/80 border border-white/10 px-4 py-3.5 shadow-xl backdrop-blur-md">
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/5">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-5 h-5 rounded-md bg-indigo-500/20 flex items-center justify-center">
+                                <i class="ph-fill ph-sparkle text-indigo-400 text-xs"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-indigo-300">المساعد الذكي</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="speakText('${msgId}')" title="استماع صوتي" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-indigo-300 transition btn-press">
+                                <i class="ph ph-speaker-high text-sm"></i>
+                            </button>
+                            <button onclick="copyMessageText('${msgId}')" title="نسخ الرد" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-emerald-300 transition btn-press">
+                                <i class="ph ph-copy text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="${msgId}" class="markdown-body text-gray-100" data-raw="${encodeURIComponent(fullText)}"></div>
+                </div>
+            `;
+            list.appendChild(wrapper);
+
+            const contentEl = document.getElementById(msgId);
+            const chunks = fullText.split(' ');
+            let current = '';
+            const step = Math.max(1, Math.ceil(chunks.length / 45)); // Complete smoothly in ~0.8s
+
+            for (let i = 0; i < chunks.length; i += step) {
+                current += chunks.slice(i, i + step).join(' ') + ' ';
+                contentEl.innerHTML = marked.parse(current);
+                scrollToBottom();
+                await new Promise(r => setTimeout(r, 18));
             }
+
+            contentEl.innerHTML = renderMarkdownWithCodeCopy(fullText);
+            scrollToBottom();
         }
 
-        googleSearchToggle.addEventListener('click', () => toggleGoogleSearchMode());
-        disableSearchModeBtn.addEventListener('click', () => toggleGoogleSearchMode(false));
+        // Inject Copy Buttons into Code Blocks
+        function renderMarkdownWithCodeCopy(markdownText) {
+            const rawHtml = marked.parse(markdownText);
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawHtml;
 
-        function triggerQuickGoogleSearch(queryText) {
-            if (isGenerating) return;
-            toggleGoogleSearchMode(true);
-            userInput.value = queryText;
-            autoResizeTextarea();
-            updateSendButtonState();
-            handleSendMessage(queryText);
-        }
+            const preBlocks = tempDiv.querySelectorAll('pre');
+            preBlocks.forEach((pre, index) => {
+                const codeEl = pre.querySelector('code');
+                const codeText = codeEl ? codeEl.innerText : pre.innerText;
+                const encodedCode = encodeURIComponent(codeText);
 
-        function triggerQuickImageGen(promptText) {
-            if (isGenerating) return;
-            toggleImageMode(true);
-            userInput.value = promptText;
-            autoResizeTextarea();
-            updateSendButtonState();
-            handleSendMessage(promptText);
-        }
-
-        // عارض الصور المكبر (Lightbox)
-        function openLightbox(imgSrc, caption) {
-            lightboxImg.src = imgSrc;
-            lightboxCaption.textContent = caption;
-            lightboxDownload.onclick = () => downloadImageFile(imgSrc, `AI-Smart-${Date.now()}.png`);
-            lightboxModal.classList.remove('hidden');
-            lightboxModal.classList.add('flex');
-        }
-
-        lightboxClose.addEventListener('click', () => {
-            lightboxModal.classList.add('hidden');
-            lightboxModal.classList.remove('flex');
-        });
-
-        lightboxModal.addEventListener('click', (e) => {
-            if (e.target === lightboxModal) {
-                lightboxModal.classList.add('hidden');
-                lightboxModal.classList.remove('flex');
-            }
-        });
-
-        function downloadImageFile(dataUrl, filename) {
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast("جاري تحميل الصورة...");
-        }
-
-        // تصدير المحادثة كملف نصي
-        exportBtn.addEventListener('click', () => {
-            if (conversationHistory.length === 0) {
-                showToast("لا توجد محادثة لتصديرها");
-                return;
-            }
-            let content = "=== سجل محادثة AI Smart ===\n\n";
-            conversationHistory.forEach(m => {
-                const roleName = m.role === 'user' ? "أنت" : "AI Smart";
-                content += `[${roleName}]:\n${m.text}\n`;
-                if (m.attachedImage) content += "(تم إرفاق صورة)\n";
-                if (m.generatedImage) content += "(تم توليد صورة بالذكاء الاصطناعي)\n";
-                content += "\n----------------------------------\n\n";
+                const headerBar = document.createElement('div');
+                headerBar.className = 'flex items-center justify-between px-3 py-1.5 bg-white/[0.04] border-b border-white/10 text-[11px] text-gray-400 font-sans';
+                headerBar.innerHTML = `
+                    <span>كود برمجي</span>
+                    <button onclick="copyCodeBlock('${encodedCode}')" class="flex items-center gap-1 text-indigo-300 hover:text-white py-0.5 px-2 rounded bg-white/5 btn-press">
+                        <i class="ph ph-copy"></i>
+                        <span>نسخ الكود</span>
+                    </button>
+                `;
+                pre.insertBefore(headerBar, pre.firstChild);
             });
-            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `AI-Smart-Chat-${new Date().toISOString().slice(0,10)}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast("تم تصدير المحادثة بنجاح!");
-        });
 
-        // ==========================================
-        // 7. أدوات مساعدة (نسخ، اقتراحات، مظهر، نوافذ)
-        // ==========================================
-        function usePrompt(promptText) {
-            if (isGenerating) return;
-            toggleImageMode(false);
-            userInput.value = promptText;
-            autoResizeTextarea();
-            updateSendButtonState();
-            handleSendMessage(promptText);
+            return tempDiv.innerHTML;
         }
 
-        function copyToClipboard(text) {
-            const tempTextarea = document.createElement('textarea');
-            tempTextarea.value = text;
-            tempTextarea.style.position = 'fixed';
-            tempTextarea.style.opacity = '0';
-            document.body.appendChild(tempTextarea);
-            tempTextarea.select();
+        function showTypingIndicator() {
+            const list = document.getElementById('messages-list');
+            const id = 'typing_' + Date.now();
+            const el = document.createElement('div');
+            el.id = id;
+            el.className = 'flex flex-col items-end msg-animate';
+            el.innerHTML = `
+                <div class="rounded-3xl rounded-tl-md bg-slate-800/80 border border-white/10 px-4 py-3.5 flex items-center gap-2">
+                    <i class="ph-fill ph-sparkle text-indigo-400 text-sm animate-spin" style="animation-duration: 3s;"></i>
+                    <div class="flex items-center gap-1 px-1">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-purple-400 typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-pink-400 typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            list.appendChild(el);
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ==========================================
+        // 7. CLIPBOARD, TTS & UTILITY HELPERS
+        // ==========================================
+        function copyToClipboardFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
             try {
                 document.execCommand('copy');
-                showToast("تم النسخ إلى الحافظة!");
+                showToast('تم النسخ إلى الحافظة');
+                triggerHaptic(10);
             } catch (err) {
-                showToast("تعذر النسخ");
+                showToast('تعذر النسخ', 'warning');
             }
-            document.body.removeChild(tempTextarea);
+            document.body.removeChild(textarea);
         }
 
-        window.copyCodeBlock = function(btn) {
-            const pre = btn.closest('.code-wrapper').querySelector('pre code');
-            if (pre) {
-                copyToClipboard(pre.innerText);
-                const span = btn.querySelector('span');
-                const oldText = span.textContent;
-                span.textContent = "تم النسخ ✓";
-                setTimeout(() => { span.textContent = oldText; }, 2000);
-            }
-        };
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-text').textContent = message;
-            toast.classList.remove('opacity-0');
-            setTimeout(() => {
-                toast.classList.add('opacity-0');
-            }, 2200);
+        function copyMessageText(msgId) {
+            const el = document.getElementById(msgId);
+            if (!el) return;
+            const raw = decodeURIComponent(el.getAttribute('data-raw') || '');
+            copyToClipboardFallback(raw);
         }
 
-        function autoResizeTextarea() {
-            userInput.style.height = 'auto';
-            userInput.style.height = Math.min(userInput.scrollHeight, 128) + 'px';
+        function copyCodeBlock(encodedCode) {
+            copyToClipboardFallback(decodeURIComponent(encodedCode));
         }
 
-        function updateSendButtonState() {
-            sendBtn.disabled = isGenerating || (userInput.value.trim().length === 0 && !pendingImage);
-        }
-
-        // مستمعات الأحداث للإدخال
-        userInput.addEventListener('input', () => {
-            autoResizeTextarea();
-            updateSendButtonState();
-        });
-
-        userInput.addEventListener('keydown', (e) => {
-            // إرسال عند الضغط على Enter بدون Shift في الشاشات الكبيرة
-            if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 640) {
-                e.preventDefault();
-                handleSendMessage(userInput.value);
-            }
-        });
-
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            handleSendMessage(userInput.value);
-        });
-
-        // تبديل المظهر الليلي / النهاري
-        function initTheme() {
-            const savedTheme = localStorage.getItem(THEME_KEY);
-            if (savedTheme === 'light') {
-                document.documentElement.classList.remove('dark');
-            } else {
-                document.documentElement.classList.add('dark');
-            }
-        }
-
-        themeToggle.addEventListener('click', () => {
-            const html = document.documentElement;
-            html.classList.toggle('dark');
-            const isDark = html.classList.contains('dark');
-            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-        });
-
-        // التحكم في نافذة تأكيد المسح
-        clearBtn.addEventListener('click', () => {
-            if (conversationHistory.length === 0) {
-                showToast("المحادثة فارغة بالفعل");
-                return;
-            }
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        });
-
-        document.getElementById('cancel-clear').addEventListener('click', () => {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-        });
-
-        document.getElementById('confirm-clear').addEventListener('click', () => {
-            conversationHistory = [];
-            localStorage.removeItem(STORAGE_KEY);
-            updateMemoryIndicator();
-            
-            // إعادة بناء شاشة الترحيب
-            messagesWrapper.innerHTML = '';
-            messagesWrapper.appendChild(welcomeScreen);
-            welcomeScreen.classList.remove('hidden');
-            
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            showToast("تم بدء محادثة جديدة");
-        });
-
-        // التحكم في نافذة المعلومات
-        infoBtn.addEventListener('click', () => {
-            infoModal.classList.remove('hidden');
-            infoModal.classList.add('flex');
-        });
-
-        const closeInfoModal = () => {
-            infoModal.classList.add('hidden');
-            infoModal.classList.remove('flex');
-        };
-        document.getElementById('close-info').addEventListener('click', closeInfoModal);
-        document.getElementById('ok-info').addEventListener('click', closeInfoModal);
-
-        // =====================================================================
-        // 7.5 منظومة المحادثة الصوتية (Speech Recognition + Text-to-Speech + Live Call)
-        // =====================================================================
-        const micBtn = document.getElementById('mic-btn');
-        const stopMicBtn = document.getElementById('stop-mic-btn');
-        const voiceListeningBar = document.getElementById('voice-listening-bar');
-        const voiceInterimText = document.getElementById('voice-interim-text');
-        const voiceAutoSendCheckbox = document.getElementById('voice-auto-send');
-        const autoTtsBtn = document.getElementById('auto-tts-btn');
-        const ttsIconOff = document.getElementById('tts-icon-off');
-        const ttsIconOn = document.getElementById('tts-icon-on');
-
-        // عناصر المكالمة الحية
-        const liveCallBtn = document.getElementById('live-call-btn');
-        const liveCallModal = document.getElementById('live-call-modal');
-        const endLiveCallBtn = document.getElementById('end-live-call-btn');
-        const liveInterruptBtn = document.getElementById('live-interrupt-btn');
-        const liveStatusTitle = document.getElementById('live-status-title');
-        const liveTranscriptBox = document.getElementById('live-transcript-box');
-        const liveOrbCore = document.getElementById('live-orb-core');
-        const liveOrbIcon = document.getElementById('live-orb-icon');
-        const voiceLangSelect = document.getElementById('voice-lang-select');
-
-        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-        let isRecognizing = false;
-        let finalVoiceTranscript = '';
-
-        // تهيئة حالة الصوت التلقائي المحفوظة
-        function initVoiceSettings() {
-            autoSpeakReplies = localStorage.getItem(TTS_PREF_KEY) === 'true';
-            updateAutoTtsUI();
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.getVoices();
-                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-            }
-        }
-
-        function updateAutoTtsUI() {
-            if (autoSpeakReplies) {
-                ttsIconOff.classList.add('hidden');
-                ttsIconOn.classList.remove('hidden');
-                autoTtsBtn.classList.add('bg-emerald-500/10');
-            } else {
-                ttsIconOff.classList.remove('hidden');
-                ttsIconOn.classList.add('hidden');
-                autoTtsBtn.classList.remove('bg-emerald-500/10');
-            }
-        }
-
-        autoTtsBtn.addEventListener('click', () => {
-            autoSpeakReplies = !autoSpeakReplies;
-            localStorage.setItem(TTS_PREF_KEY, String(autoSpeakReplies));
-            updateAutoTtsUI();
-            if (!autoSpeakReplies && 'speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            showToast(autoSpeakReplies ? "تم تفعيل الرد الصوتي التلقائي 🔊" : "تم كتم الصوت التلقائي 🔇");
-        });
-
-        // تنظيف النص من الأكواد وعلامات Markdown قبل قراءته صوتياً
-        function cleanTextForSpeech(rawText) {
-            return rawText
-                .replace(/```[\s\S]*?```/g, ' يوجد كود برمجي مرفق في الرسالة. ')
-                .replace(/`([^`]+)`/g, '$1')
-                .replace(/[#*_~>\[\]()]/g, ' ')
-                .replace(/https?:\/\/\S+/g, ' رابط إلكتروني ')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-
-        // نطق النص باللغة العربية أو الإنجليزية
-        function speakArabicText(rawText, onEndCallback = null) {
-            if (!('speechSynthesis' in window)) {
-                if (!isLiveCallActive) showToast("متصفحك لا يدعم النطق الصوتي");
-                if (onEndCallback) onEndCallback();
+        // Text-to-Speech (Arabic & English Auto-Detect)
+        function speakText(msgId) {
+            const el = document.getElementById(msgId);
+            if (!el || !('speechSynthesis' in window)) {
+                showToast('القراءة الصوتية غير مدعومة في هذا المتصفح', 'warning');
                 return;
             }
 
             window.speechSynthesis.cancel();
-            const cleanText = cleanTextForSpeech(rawText);
-            if (!cleanText) {
-                if (onEndCallback) onEndCallback();
-                return;
-            }
-
-            if (isLiveCallActive) {
-                updateLiveCallVisualState('speaking', cleanText);
-            }
+            const raw = decodeURIComponent(el.getAttribute('data-raw') || '');
+            // Strip markdown symbols for cleaner speech
+            const cleanText = raw.replace(/[#*`_~>-]/g, ' ').replace(/\s+/g, ' ').trim();
 
             const utterance = new SpeechSynthesisUtterance(cleanText);
-            const isMostlyArabic = /[\u0600-\u06FF]/.test(cleanText);
-            utterance.lang = isMostlyArabic ? (voiceLangSelect?.value || 'ar-SA') : 'en-US';
-            utterance.rate = 1.02;
-            utterance.pitch = 1.0;
+            const hasArabic = /[\u0600-\u06FF]/.test(cleanText);
+            utterance.lang = hasArabic ? 'ar-SA' : 'en-US';
+            utterance.rate = 1.05;
 
-            const voices = window.speechSynthesis.getVoices();
-            if (voices.length > 0) {
-                const preferredVoice = voices.find(v =>
-                    isMostlyArabic ? v.lang.toLowerCase().startsWith('ar') : v.lang.toLowerCase().startsWith('en')
-                );
-                if (preferredVoice) utterance.voice = preferredVoice;
-            }
-
+            const stopBtn = document.getElementById('stop-tts-btn');
+            utterance.onstart = () => {
+                stopBtn.classList.remove('hidden');
+                stopBtn.classList.add('flex');
+            };
             utterance.onend = () => {
-                if (onEndCallback) onEndC
+                stopBtn.classList.add('hidden');
+                stopBtn.classList.remove('flex');
+            };
+            utterance.onerror = () => {
+                stopBtn.classList.add('hidden');
+                stopBtn.classList.remove('flex');
+            };
+
+            window.speechSynthesis.speak(utterance);
+            triggerHaptic(10);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const stopBtn = document.getElementById('stop-tts-btn');
+            stopBtn.classList.add('hidden');
+            stopBtn.classList.remove('flex');
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = type === 'warning' 
+                ? 'ph-fill ph-warning-circle text-amber-400 text-lg' 
+                : 'ph-fill ph-check-circle text-emerald-400 text-lg';
+
+            toast.classList.remove('opacity-0', '-translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        function triggerHaptic(ms = 10) {
+            if (navigator.vibrate) {
+                navigator.vibrate(ms);
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
+```
