@@ -1,1247 +1,1803 @@
 ```html
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#090d16">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>مساعدك الذكي | AI Pro</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سباق الدجاج - Chicken Run Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Cairo & IBM Plex Sans Arabic & Fira Code -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    
-    <!-- Phosphor Icons for crisp mobile UI -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #18181b;
+      font-family: 'Cairo', sans-serif;
+    }
 
-    <!-- Marked.js for Markdown Rendering -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    
-    <!-- Highlight.js for Code Syntax Highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    /* الحاوية الرئيسية للعبة بنسبة عرض أفقية */
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #27272a 0%, #09090b 100%);
+      overflow: hidden;
+    }
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
-                        mono: ['Fira Code', 'monospace'],
-                    },
-                    colors: {
-                        darkBg: '#090d16',
-                        darkCard: '#111827',
-                        accentPrimary: '#6366f1',
-                        accentSecondary: '#8b5cf6',
-                    }
-                }
-            }
-        }
-    </script>
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 177.78vh; /* 16:9 max aspect */
+      max-height: 56.25vw;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #86efac;
+    }
 
-    <style>
-        /* Mobile Touch & Viewport Optimizations */
-        :root {
-            --sat: env(safe-area-inset-top, 0px);
-            --sab: env(safe-area-inset-bottom, 0px);
-        }
+    @media (max-width: 950px) and (orientation: landscape) {
+      #canvas-container {
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
 
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-        html, body {
-            height: 100%;
-            height: 100dvh;
-            margin: 0;
-            padding: 0;
-            background-color: #090d16;
-            color: #f3f4f6;
-            overflow: hidden;
-            overscroll-behavior-y: none; /* Prevent pull-to-refresh bounce */
-            font-family: 'Cairo', sans-serif;
-        }
+    /* أزرار التحكم اللمسية في الزوايا مستوحاة من الصور المرجعية */
+    .corner-btn {
+      position: absolute;
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35), 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 -6px 10px rgba(0, 0, 0, 0.25), inset 0 6px 10px rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      z-index: 20;
+    }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 9999px;
-        }
+    .corner-btn:active, .corner-btn.pressed {
+      transform: scale(0.9) translateY(4px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+    }
 
-        /* Hide scrollbar for horizontal chips */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+    .btn-red {
+      background: radial-gradient(circle at 35% 35%, #ff5e57, #d63031);
+    }
 
-        /* Glassmorphism Utilities */
-        .glass-header {
-            background: rgba(9, 13, 22, 0.78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            padding-top: max(12px, var(--sat));
-        }
+    .btn-green {
+      background: radial-gradient(circle at 35% 35%, #55efc4, #00b894);
+    }
 
-        .glass-footer {
-            background: rgba(13, 19, 33, 0.88);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-bottom: max(12px, var(--sab));
-        }
+    .btn-blue {
+      background: radial-gradient(circle at 35% 35%, #74b9ff, #0984e3);
+    }
 
-        .glass-drawer {
-            background: rgba(15, 22, 38, 0.96);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-        }
+    .btn-yellow {
+      background: radial-gradient(circle at 35% 35%, #ffeaa7, #fdcb6e);
+      color: #2d3436;
+    }
 
-        /* Springy Haptic Button Press Animation */
-        .btn-press {
-            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, opacity 0.2s ease;
-        }
-        .btn-press:active {
-            transform: scale(0.92);
-        }
+    /* شعار اللعبة الكرتوني السميك */
+    .cartoon-title {
+      color: #ffffff;
+      -webkit-text-stroke: 3px #2e1065;
+      text-shadow: 0 6px 0 #2e1065, 0 10px 20px rgba(0, 0, 0, 0.4);
+      letter-spacing: 0.5px;
+    }
 
-        /* Message Bubble Animations */
-        @keyframes msgSlideIn {
-            0% {
-                opacity: 0;
-                transform: translateY(14px) scale(0.97);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        .msg-animate {
-            animation: msgSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+    .cartoon-box {
+      background: #ffffff;
+      border: 4px solid #2e1065;
+      box-shadow: 0 8px 0 #2e1065;
+      border-radius: 24px;
+    }
 
-        /* Typing Pulse Dots */
-        @keyframes pulseDot {
-            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-        .typing-dot {
-            animation: pulseDot 1.3s infinite ease-in-out both;
-        }
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    .arcade-action-btn {
+      border: 4px solid #2e1065;
+      box-shadow: 0 6px 0 #2e1065;
+      border-radius: 18px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
 
-        /* Voice Recording Ripple */
-        @keyframes micRipple {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-            70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-        }
-        .mic-recording {
-            animation: micRipple 1.4s infinite;
-            background-color: #ef4444 !important;
-            color: white !important;
-        }
+    .arcade-action-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #2e1065;
+    }
 
-        /* Markdown Content Styling inside AI Bubbles */
-        .markdown-body {
-            font-size: 0.96rem;
-            line-height: 1.7;
-            word-wrap: break-word;
-        }
-        .markdown-body p {
-            margin-bottom: 0.65rem;
-        }
-        .markdown-body p:last-child {
-            margin-bottom: 0;
-        }
-        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-            font-weight: 700;
-            color: #fff;
-            margin-top: 0.9rem;
-            margin-bottom: 0.4rem;
-        }
-        .markdown-body h1 { font-size: 1.2rem; }
-        .markdown-body h2 { font-size: 1.1rem; }
-        .markdown-body h3 { font-size: 1.02rem; }
-        .markdown-body ul, .markdown-body ol {
-            padding-right: 1.3rem;
-            margin-bottom: 0.7rem;
-        }
-        .markdown-body ul { list-style-type: disc; }
-        .markdown-body ol { list-style-type: decimal; }
-        .markdown-body li { margin-bottom: 0.25rem; }
-        .markdown-body strong {
-            color: #a5b4fc;
-            font-weight: 700;
-        }
-        .markdown-body code:not(pre code) {
-            background: rgba(99, 102, 241, 0.18);
-            color: #c7d2fe;
-            padding: 0.15rem 0.4rem;
-            border-radius: 6px;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.85em;
-            direction: ltr;
-            display: inline-block;
-        }
-        .markdown-body pre {
-            direction: ltr;
-            text-align: left;
-            background: #0b0f19;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            margin: 0.75rem 0;
-            overflow: hidden;
-            position: relative;
-        }
-        .markdown-body pre code {
-            display: block;
-            padding: 0.85rem;
-            overflow-x: auto;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.82rem;
-            line-height: 1.5;
-        }
-        .markdown-body blockquote {
-            border-right: 3px solid #6366f1;
-            padding-right: 0.8rem;
-            color: #9ca3af;
-            margin: 0.5rem 0;
-            background: rgba(99, 102, 241, 0.06);
-            padding-top: 0.3rem;
-            padding-bottom: 0.3rem;
-            border-radius: 4px;
-        }
+    /* شاشة تنبيه الوضع العمودي للهواتف */
+    #portrait-overlay {
+      display: none;
+    }
 
-        /* Ambient Background Glow */
-        .ambient-glow {
-            position: fixed;
-            width: 280px;
-            height: 280px;
-            border-radius: 50%;
-            filter: blur(95px);
-            opacity: 0.16;
-            pointer-events: none;
-            z-index: 0;
-        }
-    </style>
+    @media screen and (max-width: 768px) and (orientation: portrait) {
+      #portrait-overlay {
+        display: flex;
+      }
+    }
+
+    @keyframes rotatePhone {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-90deg); }
+    }
+
+    .phone-anim {
+      animation: rotatePhone 2s infinite ease-in-out;
+    }
+  </style>
 </head>
-<body class="flex flex-col select-none">
-
-    <!-- Ambient Background Gradients -->
-    <div class="ambient-glow bg-indigo-600 -top-20 -right-20"></div>
-    <div class="ambient-glow bg-purple-600 bottom-20 -left-20"></div>
-
-    <!-- Custom Toast Notification (No alert() used) -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
-        <div class="bg-slate-800/95 border border-indigo-500/40 text-white px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 text-sm font-medium">
-            <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
-            <span id="toast-msg">تم النسخ بنجاح</span>
-        </div>
+<body>
+  <div id="game-wrapper">
+    <!-- تنبيه تدوير الهاتف للوضع الأفقي -->
+    <div id="portrait-overlay" class="fixed inset-0 z-50 bg-purple-950/95 text-white flex-col items-center justify-center p-6 text-center">
+      <div class="w-20 h-32 border-4 border-yellow-400 rounded-2xl flex items-center justify-center mb-6 phone-anim bg-purple-900 shadow-xl">
+        <div class="w-3 h-3 rounded-full bg-yellow-400 mt-20"></div>
+      </div>
+      <h2 class="text-2xl font-black text-yellow-300 mb-2">يرجى تدوير الهاتف للوضع الأفقي</h2>
+      <p class="text-purple-200 text-base max-w-xs mb-6">تم تصميم سباق الدجاج للعب بالعرض للحصول على أفضل تجربة تحكم ورؤية للمسار!</p>
+      <button id="dismiss-portrait-btn" class="bg-emerald-500 text-white font-black px-6 py-3 rounded-xl border-2 border-white shadow-lg">
+        المتابعة على أي حال
+      </button>
     </div>
 
-    <!-- Slide-out Navigation Drawer Backdrop -->
-    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <!-- حاوية اللعبة الرئيسية -->
+    <div id="canvas-container">
+      <canvas id="gameCanvas"></canvas>
 
-    <!-- Slide-out Navigation Drawer (Right side for RTL) -->
-    <aside id="side-drawer" class="fixed top-0 right-0 bottom-0 w-[82%] max-w-[320px] glass-drawer border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 cubic-bezier(0.22, 1, 0.36, 1) flex flex-col justify-between" style="padding-top: max(16px, var(--sat)); padding-bottom: max(16px, var(--sab));">
-        
-        <div class="px-4 overflow-y-auto flex-1">
-            <!-- Drawer Header -->
-            <div class="flex items-center justify-between pb-4 border-b border-white/10">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-                        <i class="ph-fill ph-sparkle text-white text-xl"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-base text-white leading-tight">مساعدك الذكي</h2>
-                        <span class="text-[11px] text-indigo-300 font-medium">Gemini 3 Flash</span>
-                    </div>
-                </div>
-                <button onclick="toggleDrawer(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-300 btn-press">
-                    <i class="ph ph-x text-lg"></i>
-                </button>
-            </div>
-
-            <!-- New Chat Button -->
-            <button onclick="startNewChat()" class="w-full mt-4 py-3 px-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 btn-press">
-                <i class="ph-bold ph-plus text-base"></i>
-                <span>محادثة جديدة</span>
-            </button>
-
-            <!-- AI Persona Selector -->
-            <div class="mt-6">
-                <p class="text-xs font-bold text-gray-400 mb-2.5 px-1 flex items-center gap-1.5">
-                    <i class="ph ph-mask-happy text-indigo-400"></i>
-                    <span>اختر شخصية المساعد</span>
-                </p>
-                <div id="persona-list" class="space-y-2">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-
-            <!-- Conversation History -->
-            <div class="mt-6">
-                <div class="flex items-center justify-between px-1 mb-2">
-                    <p class="text-xs font-bold text-gray-400 flex items-center gap-1.5">
-                        <i class="ph ph-clock-counter-clockwise text-indigo-400"></i>
-                        <span>المحادثات السابقة</span>
-                    </p>
-                    <button onclick="clearAllHistory()" class="text-[11px] text-rose-400 hover:text-rose-300 py-1 px-2 rounded-lg hover:bg-rose-500/10 transition">
-                        مسح الكل
-                    </button>
-                </div>
-                <div id="history-list" class="space-y-1.5 max-h-48 overflow-y-auto">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
+      <!-- الشريط العلوي داخل اللعبة (HUD) -->
+      <div id="hud-bar" class="hidden absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-20">
+        <!-- معلومات المرحلة والترتيب -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button id="pause-btn" class="w-11 h-11 rounded-full bg-yellow-400 border-3 border-purple-950 shadow-md flex items-center justify-center text-purple-950 font-black text-lg active:scale-95" title="إيقاف مؤقت">
+            ❚❚
+          </button>
+          <button id="mute-hud-btn" class="w-11 h-11 rounded-full bg-sky-400 border-3 border-purple-950 shadow-md flex items-center justify-center text-white font-black text-lg active:scale-95" title="الصوت">
+            🔊
+          </button>
+          <div class="bg-white/95 border-3 border-purple-950 rounded-2xl px-3 py-1 shadow-md flex items-center gap-2">
+            <span id="hud-stage-name" class="font-black text-purple-950 text-xs sm:text-sm">المرحلة 1</span>
+            <span class="text-purple-300">|</span>
+            <span id="hud-rank" class="font-black text-emerald-600 text-xs sm:text-sm">المركز: 1/4</span>
+          </div>
         </div>
 
-        <!-- Drawer Footer Info -->
-        <div class="px-4 pt-3 border-t border-white/10">
-            <div class="bg-white/5 rounded-xl p-3 flex items-center justify-between text-xs text-gray-400">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    متصل وجاهز للعمل
-                </span>
-                <span class="text-indigo-400 font-semibold">تحكم ذكي</span>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Top App Header -->
-    <header class="glass-header px-4 pb-3 flex items-center justify-between z-20 shrink-0">
-        <div class="flex items-center gap-3">
-            <button onclick="toggleDrawer(true)" aria-label="القائمة" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-200 btn-press">
-                <i class="ph ph-list text-xl"></i>
-            </button>
-            <div>
-                <div class="flex items-center gap-1.5">
-                    <h1 class="font-bold text-base text-white tracking-tight">المساعد الذكي</h1>
-                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI</span>
-                </div>
-                <p id="active-persona-badge" class="text-[11px] text-gray-400 flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span>مساعد عام ذكي</span>
-                </p>
-            </div>
+        <!-- شريط التقدم نحو خط النهاية -->
+        <div class="hidden sm:flex flex-col items-center w-1/3 max-w-xs bg-white/90 border-3 border-purple-950 rounded-2xl px-3 py-1.5 shadow-md">
+          <div class="w-full flex justify-between text-[11px] font-black text-purple-950 mb-1">
+            <span>البداية</span>
+            <span id="hud-percent">0%</span>
+            <span>النهاية 🏁</span>
+          </div>
+          <div class="w-full h-3 bg-purple-200 rounded-full overflow-hidden border border-purple-950">
+            <div id="hud-progress-fill" class="h-full bg-gradient-to-l from-emerald-400 to-lime-500 w-0 transition-all duration-75"></div>
+          </div>
         </div>
 
+        <!-- عداد الذرة والطاقة -->
         <div class="flex items-center gap-2">
-            <!-- Stop TTS Button (visible only when speaking) -->
-            <button id="stop-tts-btn" onclick="stopSpeaking()" class="hidden px-3 h-9 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold items-center gap-1.5 btn-press">
-                <i class="ph-fill ph-speaker-slash text-sm"></i>
-                <span>إيقاف الصوت</span>
-            </button>
-
-            <button onclick="startNewChat()" title="محادثة جديدة" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-200 btn-press">
-                <i class="ph ph-note-pencil text-xl"></i>
-            </button>
+          <div class="bg-white/95 border-3 border-purple-950 rounded-2xl px-3 py-1 shadow-md flex items-center gap-1.5">
+            <span class="text-base">🌽</span>
+            <span id="hud-coins" class="font-black text-amber-600 text-sm sm:text-base">0</span>
+          </div>
+          <div class="bg-white/95 border-3 border-purple-950 rounded-2xl px-2.5 py-1 shadow-md flex items-center gap-1" id="hud-hearts">
+            <span>❤️</span><span>❤️</span><span>❤️</span>
+          </div>
         </div>
-    </header>
+      </div>
 
-    <!-- Main Chat Area -->
-    <main id="chat-container" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 relative z-10 select-text scroll-smooth">
-        
-        <!-- Welcome Empty State -->
-        <div id="welcome-screen" class="h-full flex flex-col items-center justify-center text-center px-2 py-6">
-            <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-2xl shadow-indigo-500/30 mb-4 animate-bounce" style="animation-duration: 3s;">
-                <i class="ph-fill ph-sparkle text-white text-3xl"></i>
+      <!-- أزرار التحكم اللمسية للهاتف (مستوحاة من أزرار الزوايا الملونة في الصور) -->
+      <div id="touch-controls" class="hidden">
+        <!-- زر تغيير المسار للأعلى / القفز (يسار أسفل - أحمر) -->
+        <button id="btn-jump" class="corner-btn btn-red left-4 bottom-4 w-20 h-20 sm:w-24 sm:h-24" aria-label="قفز">
+          <svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5M5 12l7-7 7 7"/>
+          </svg>
+          <span class="text-[11px] sm:text-xs -mt-1">قفز</span>
+        </button>
+
+        <!-- زر تبديل المسار (يسار فوق القفز - أصفر) -->
+        <button id="btn-lane" class="corner-btn btn-yellow left-6 bottom-28 sm:bottom-32 w-16 h-16 sm:w-20 sm:h-20" aria-label="تبديل المسار">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>
+          </svg>
+          <span class="text-[10px] sm:text-[11px] -mt-0.5">مسار</span>
+        </button>
+
+        <!-- زر الاندفاع السريع وتحطيم الصناديق (يمين أسفل - أخضر) -->
+        <button id="btn-dash" class="corner-btn btn-green right-4 bottom-4 w-20 h-20 sm:w-24 sm:h-24" aria-label="اندفاع">
+          <svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+          </svg>
+          <span class="text-[11px] sm:text-xs -mt-1">اندفاع</span>
+        </button>
+
+        <!-- زر النزول السريع (يمين فوق الاندفاع - أزرق) -->
+        <button id="btn-slam" class="corner-btn btn-blue right-6 bottom-28 sm:bottom-32 w-16 h-16 sm:w-20 sm:h-20" aria-label="هبوط">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M19 12l-7 7-7-7"/>
+          </svg>
+          <span class="text-[10px] sm:text-[11px] -mt-0.5">هبوط</span>
+        </button>
+      </div>
+
+      <!-- القائمة الرئيسية واختيار المراحل -->
+      <div id="menu-screen" class="absolute inset-0 z-30 flex flex-col items-center justify-center p-4 bg-black/35 backdrop-blur-[2px]">
+        <div class="cartoon-box max-w-2xl w-full p-4 sm:p-6 text-center relative">
+          <!-- زر الصوت في القائمة -->
+          <button id="menu-sound-btn" class="absolute top-3 left-3 bg-sky-400 text-white font-black px-3 py-1.5 rounded-xl border-3 border-purple-950 text-xs sm:text-sm shadow">
+            🔊 الصوت: يعمل
+          </button>
+
+          <!-- العنوان -->
+          <div class="inline-block bg-lime-400 border-3 border-purple-950 rounded-2xl px-4 py-1 mb-1 transform -rotate-2">
+            <span class="font-black text-purple-950 text-xs sm:text-sm">CHICKEN RUN ARCADE</span>
+          </div>
+          <h1 class="cartoon-title text-3xl sm:text-5xl font-black mb-1">سباق الدجاج السريع</h1>
+          <p class="text-purple-900 font-bold text-xs sm:text-sm mb-4">
+            اقفز فوق الفخاخ، حطّم الصناديق بالاندفاع ⚡، واسبق الدجاج المنافس نحو خط النهاية!
+          </p>
+
+          <!-- شبكة اختيار المراحل -->
+          <div class="mb-4">
+            <h3 class="text-purple-950 font-black text-sm mb-2">اختر المرحلة للانطلاق:</h3>
+            <div id="stage-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+              <!-- يتم ملؤها ديناميكياً عبر JS -->
             </div>
-            <h2 class="text-xl font-extrabold text-white mb-1.5">أهلاً بك! كيف أساعدك اليوم؟</h2>
-            <p class="text-xs text-gray-400 max-w-xs leading-relaxed mb-6">
-                اسألني أي شيء، ارفع صورة لتحليلها، أو تحدث معي بصوتك مباشرة وبكل سلاسة.
-            </p>
+          </div>
 
-            <!-- Starter Cards Grid (Thumb-friendly) -->
-            <div class="grid grid-cols-2 gap-2.5 w-full max-w-md text-right">
-                <button onclick="usePrompt('اكتب لي خطة تنظيم وقت يومية لزيادة الإنتاجية')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
-                    <i class="ph-duotone ph-calendar-check text-indigo-400 text-xl"></i>
-                    <span class="text-xs font-bold text-gray-100">تنظيم الوقت</span>
-                    <span class="text-[11px] text-gray-400 line-clamp-1">خطة يومية لزيادة الإنتاجية</span>
-                </button>
-
-                <button onclick="usePrompt('اشرح لي مفهوم الذكاء الاصطناعي التوليدي ببساطة')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
-                    <i class="ph-duotone ph-brain text-purple-400 text-xl"></i>
-                    <span class="text-xs font-bold text-gray-100">تبسيط المفاهيم</span>
-                    <span class="text-[11px] text-gray-400 line-clamp-1">شرح الذكاء الاصطناعي ببساطة</span>
-                </button>
-
-                <button onclick="usePrompt('اكتب كود صفحة هبوط عصرية بلغة HTML و Tailwind CSS')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
-                    <i class="ph-duotone ph-code text-emerald-400 text-xl"></i>
-                    <span class="text-xs font-bold text-gray-100">برمجة وتطوير</span>
-                    <span class="text-[11px] text-gray-400 line-clamp-1">إنشاء كود نظيف واحترافي</span>
-                </button>
-
-                <button onclick="usePrompt('اقترح 5 أفكار مشاريع تقنية مربحة لعام 2026')" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex flex-col gap-1.5 btn-press">
-                    <i class="ph-duotone ph-lightbulb text-amber-400 text-xl"></i>
-                    <span class="text-xs font-bold text-gray-100">أفكار إبداعية</span>
-                    <span class="text-[11px] text-gray-400 line-clamp-1">مشاريع تقنية حديثة ومبتكرة</span>
-                </button>
+          <!-- شرح سريع لأزرار التحكم -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5 mb-4 text-xs font-bold text-purple-950">
+            <div class="flex items-center justify-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-red-500 inline-block border border-purple-950"></span>
+              <span>قفز (أعلى / مسافة)</span>
             </div>
-        </div>
-
-        <!-- Messages List Container -->
-        <div id="messages-list" class="space-y-4 pb-2 hidden"></div>
-
-    </main>
-
-    <!-- Bottom Thumb-Friendly Input Area -->
-    <footer class="glass-footer px-3 pt-2.5 z-20 shrink-0">
-        
-        <!-- Quick Action Chips (Horizontal Scroll) -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5 px-1">
-            <button onclick="insertQuickPrefix('لخّص النص التالي في نقاط واضحة:\n')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
-                <i class="ph ph-text-align-right text-indigo-400"></i>
-                <span>لخّص نص</span>
-            </button>
-            <button onclick="insertQuickPrefix('اكتب كود برمجي لـ: ')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
-                <i class="ph ph-terminal-window text-emerald-400"></i>
-                <span>اكتب كود</span>
-            </button>
-            <button onclick="insertQuickPrefix('ترجم إلى الإنجليزية باحترافية:\n')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
-                <i class="ph ph-translate text-sky-400"></i>
-                <span>ترجم للإنجليزية</span>
-            </button>
-            <button onclick="insertQuickPrefix('أعطني أفكار إبداعية حول: ')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
-                <i class="ph ph-sparkle text-amber-400"></i>
-                <span>أفكار إبداعية</span>
-            </button>
-            <button onclick="insertQuickPrefix('صحّح الأخطاء الإملائية والنحوية في النص التالي:\n')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs text-gray-300 flex items-center gap-1.5 btn-press">
-                <i class="ph ph-check-square-offset text-purple-400"></i>
-                <span>تدقيق لغوي</span>
-            </button>
-        </div>
-
-        <!-- Image Attachment Preview Pill -->
-        <div id="image-preview-container" class="hidden mb-2 px-1">
-            <div class="relative inline-flex items-center gap-2.5 bg-slate-800/90 border border-indigo-500/40 p-1.5 rounded-2xl">
-                <img id="image-preview-thumb" src="" alt="معاينة الصورة" class="w-12 h-12 rounded-xl object-cover">
-                <div class="pl-2">
-                    <p class="text-xs font-semibold text-white">صورة مرفقة</p>
-                    <p class="text-[10px] text-indigo-300">جاهزة للتحليل بالذكاء الاصطناعي</p>
-                </div>
-                <button onclick="removeAttachedImage()" class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md btn-press">
-                    <i class="ph-bold ph-x text-xs"></i>
-                </button>
+            <div class="flex items-center justify-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-yellow-400 inline-block border border-purple-950"></span>
+              <span>تبديل المسار (W / S)</span>
             </div>
+            <div class="flex items-center justify-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-emerald-500 inline-block border border-purple-950"></span>
+              <span>اندفاع وتحطيم (يمين)</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-sky-500 inline-block border border-purple-950"></span>
+              <span>هبوط سريع (أسفل)</span>
+            </div>
+          </div>
+
+          <button id="start-game-btn" class="arcade-action-btn bg-gradient-to-b from-lime-400 to-emerald-500 text-purple-950 font-black text-lg sm:text-2xl px-10 py-3 w-full sm:w-auto cursor-pointer">
+            🚀 ابدأ اللعب الآن
+          </button>
         </div>
+      </div>
 
-        <!-- Main Input Capsule -->
-        <div class="flex items-end gap-2 bg-slate-900/95 border border-white/15 focus-within:border-indigo-500/60 rounded-3xl p-1.5 shadow-xl transition-colors">
-            
-            <!-- Image Upload Button -->
-            <input type="file" id="image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-            <button onclick="document.getElementById('image-input').click()" title="إرفاق صورة" class="w-10 h-10 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center btn-press">
-                <i class="ph ph-image text-xl"></i>
+      <!-- شاشة الإيقاف المؤقت -->
+      <div id="pause-screen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="cartoon-box max-w-sm w-full p-6 text-center">
+          <h2 class="text-2xl sm:text-3xl font-black text-purple-950 mb-4">⏸️ اللعبة متوقفة</h2>
+          <div class="flex flex-col gap-3">
+            <button id="resume-btn" class="arcade-action-btn bg-emerald-400 text-purple-950 font-black py-3 text-lg">
+              ▶️ متابعة اللعب
             </button>
-
-            <!-- Auto-expanding Textarea (16px font prevents iOS zoom) -->
-            <textarea 
-                id="user-input" 
-                rows="1" 
-                placeholder="اكتب رسالتك هنا..." 
-                class="flex-1 bg-transparent text-white placeholder-gray-400 text-[16px] leading-6 py-2 px-1 resize-none focus:outline-none max-h-32 overflow-y-auto"
-                oninput="autoResizeTextarea(this)"
-                onkeydown="handleInputKeydown(event)"
-            ></textarea>
-
-            <!-- Voice Input Button (Web Speech API) -->
-            <button id="mic-btn" onclick="toggleVoiceInput()" title="تحدث بالصوت" class="w-10 h-10 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center btn-press">
-                <i id="mic-icon" class="ph ph-microphone text-xl"></i>
+            <button id="restart-pause-btn" class="arcade-action-btn bg-amber-400 text-purple-950 font-black py-3 text-lg">
+              🔄 إعادة المرحلة
             </button>
-
-            <!-- Send Button -->
-            <button id="send-btn" onclick="sendMessage()" title="إرسال" class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 disabled:opacity-40 btn-press">
-                <i class="ph-fill ph-paper-plane-right text-lg transform rotate-180"></i>
+            <button id="menu-pause-btn" class="arcade-action-btn bg-rose-400 text-white font-black py-3 text-lg">
+              🏠 القائمة الرئيسية
             </button>
+          </div>
         </div>
-    </footer>
+      </div>
 
-    <script>
-        // ==========================================
-        // 1. CONFIGURATION & PERSONAS
-        // ==========================================
-        const apiKey = ""; // Canvas runtime automatically injects API key
-        const GEMINI_MODEL = "gemini-3-flash-preview";
+      <!-- شاشة الفوز أو الخسارة -->
+      <div id="result-screen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+        <div class="cartoon-box max-w-md w-full p-5 sm:p-6 text-center">
+          <div id="result-badge" class="inline-block px-4 py-1 rounded-full font-black text-sm border-2 border-purple-950 mb-2 bg-yellow-300 text-purple-950">
+            المركز الأول! 🏆
+          </div>
+          <h2 id="result-title" class="text-2xl sm:text-4xl font-black text-purple-950 mb-2">أحسنت! فزت بالسباق</h2>
+          <p id="result-subtitle" class="text-purple-800 font-bold text-sm mb-4">تم فتح المرحلة التالية بنجاح</p>
 
-        const PERSONAS = [
-            {
-                id: 'general',
-                name: 'مساعد عام ذكي',
-                desc: 'متوازن، دقيق، ويساعدك في كل المجالات',
-                icon: 'ph-sparkle',
-                color: 'text-indigo-400',
-                systemPrompt: 'أنت مساعد ذكي متطور باللغة العربية. أسلوبك ودود، واضح، دقيق، ومباشر. استخدم التنسيق الجيد (عناوين، نقاط، خط عريض) لتسهيل القراءة على شاشات الهواتف الذكية. أجب بنفس لغة المستخدم (العربية أو الإنجليزية) بذكاء وعمق.'
-            },
-            {
-                id: 'coder',
-                name: 'مبرمج خبير',
-                desc: 'كتابة الأكواد، حل الأخطاء، وهندسة البرمجيات',
-                icon: 'ph-code',
-                color: 'text-emerald-400',
-                systemPrompt: 'أنت مهندس برمجيات ومبرمج خبير من الطراز العالمي. اكتب أكواداً نظيفة، حديثة، عالية الأداء، وخالية من الأخطاء مع تعليقات واضحة. اشرح الحلول التقنية بإيجاز وفعالية، وقدم أفضل الممارسات البرمجية.'
-            },
-            {
-                id: 'creative',
-                name: 'كاتب إبداعي',
-                desc: 'صياغة المحتوى، القصص، والتسويق الإبداعي',
-                icon: 'ph-pen-nib',
-                color: 'text-purple-400',
-                systemPrompt: 'أنت كاتب محتوى ومبدع لغوي محترف. تتميز بأسلوب بلاغي جذاب، أفكار خارج الصندوق، وقدرة فائقة على صياغة النصوص الإعلانية، القصص، والمنشورات المؤثرة باللغة العربية الفصيحة العصرية.'
-            },
-            {
-                id: 'tutor',
-                name: 'مدرس خصوصي',
-                desc: 'شرح الدروس، تبسيط العلوم، والاختبارات',
-                icon: 'ph-graduation-cap',
-                color: 'text-amber-400',
-                systemPrompt: 'أنت معلم خصوصي صبور وذكي جداً. تشرح المفاهيم المعقدة بأسلوب مبسط جداً مع أمثلة واقعية، وتتحقق من فهم الطالب وتطرح عليه أسئلة تفاعلية لتعزيز التعلم.'
-            }
+          <div class="grid grid-cols-3 gap-2 bg-purple-100 border-2 border-purple-950 rounded-2xl p-3 mb-5">
+            <div>
+              <div class="text-xs text-purple-700 font-bold">المركز</div>
+              <div id="res-rank" class="text-xl font-black text-purple-950">1 / 4</div>
+            </div>
+            <div>
+              <div class="text-xs text-purple-700 font-bold">الذرة 🌽</div>
+              <div id="res-coins" class="text-xl font-black text-amber-600">0</div>
+            </div>
+            <div>
+              <div class="text-xs text-purple-700 font-bold">النجوم</div>
+              <div id="res-stars" class="text-xl font-black text-yellow-500">⭐⭐⭐</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button id="next-stage-btn" class="arcade-action-btn bg-emerald-400 text-purple-950 font-black px-6 py-3 text-base sm:text-lg flex-1">
+              المرحلة التالية ⬅️
+            </button>
+            <button id="retry-stage-btn" class="arcade-action-btn bg-amber-400 text-purple-950 font-black px-6 py-3 text-base sm:text-lg flex-1">
+              🔄 إعادة المحاولة
+            </button>
+            <button id="back-menu-btn" class="arcade-action-btn bg-purple-200 text-purple-950 font-black px-4 py-3 text-base">
+              🏠
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * نظام الصوت التوليدي باستخدام Web Audio API
+     * يعمل بدون ملفات خارجية ويوفر مؤثرات قفز، اندفاع، تحطيم، عملات، فوز، وموسيقى خلفية مرحة.
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isPlayingBgm = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) {
+          this.stopBgm();
+        } else if (this.isPlayingBgm) {
+          this.startBgm();
+        }
+        return this.muted;
+      }
+
+      playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playJump() {
+        this.playTone(260, 'sine', 0.22, 0.2, 620);
+      }
+
+      playLaneSwitch() {
+        this.playTone(380, 'triangle', 0.12, 0.14, 520);
+      }
+
+      playSlam() {
+        this.playTone(300, 'square', 0.15, 0.14, 110);
+      }
+
+      playDash() {
+        this.playTone(440, 'sawtooth', 0.25, 0.16, 880);
+        setTimeout(() => this.playTone(660, 'sine', 0.2, 0.12, 990), 60);
+      }
+
+      playBoostPad() {
+        this.playTone(523.25, 'triangle', 0.15, 0.18, 783.99);
+        setTimeout(() => this.playTone(783.99, 'triangle', 0.2, 0.18, 1046.5), 70);
+      }
+
+      playCoin() {
+        this.playTone(987.77, 'sine', 0.09, 0.15);
+        setTimeout(() => this.playTone(1318.51, 'sine', 0.18, 0.15), 65);
+      }
+
+      playSmash() {
+        this.playTone(180, 'square', 0.18, 0.22, 55);
+        this.playTone(120, 'sawtooth', 0.22, 0.2, 40);
+      }
+
+      playHurt() {
+        this.playTone(240, 'sawtooth', 0.35, 0.25, 70);
+      }
+
+      playWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.2), idx * 110);
+        });
+      }
+
+      playLose() {
+        const notes = [392.0, 349.23, 311.13, 261.63];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'sawtooth', 0.28, 0.18), idx * 140);
+        });
+      }
+
+      startBgm() {
+        this.isPlayingBgm = true;
+        if (this.muted) return;
+        this.unlock();
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+
+        // لحن أركيد مرح وبسيط (Chicken Run Vibe)
+        const melody = [
+          523.25, 0, 659.25, 523.25, 783.99, 0, 659.25, 0,
+          587.33, 0, 698.46, 587.33, 880.00, 0, 783.99, 659.25
         ];
 
-        // ==========================================
-        // 2. STATE MANAGEMENT
-        // ==========================================
-        let state = {
-            currentChatId: null,
-            chats: [], // { id, title, personaId, updatedAt, messages: [{ role: 'user'|'model', text, imageBase64?, imageMime? }] }
-            selectedPersonaId: 'general',
-            isGenerating: false,
-            attachedImage: null, // { base64, mimeType, dataUrl }
-            isRecording: false
-        };
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.isPlayingBgm) return;
+          const note = melody[this.bgmStep % melody.length];
+          if (note > 0) {
+            this.playTone(note, 'triangle', 0.14, 0.055);
+          }
+          // إيقاع خفيف
+          if (this.bgmStep % 2 === 0) {
+            this.playTone(130.81, 'sine', 0.08, 0.04);
+          }
+          this.bgmStep++;
+        }, 175);
+      }
 
-        // Load saved state from localStorage safely
-        function loadState() {
-            try {
-                const savedChats = localStorage.getItem('ai_mobile_chats_v1');
-                const savedPersona = localStorage.getItem('ai_mobile_persona_v1');
-                if (savedChats) state.chats = JSON.parse(savedChats);
-                if (savedPersona) state.selectedPersonaId = savedPersona;
-            } catch (e) {
-                console.warn('Storage load skipped:', e);
-            }
+      stopBgm() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
         }
+      }
+    }
 
-        function saveState() {
-            try {
-                localStorage.setItem('ai_mobile_chats_v1', JSON.stringify(state.chats));
-                localStorage.setItem('ai_mobile_persona_v1', state.selectedPersonaId);
-            } catch (e) {
-                console.warn('Storage save skipped:', e);
-            }
+    const sound = new SoundEngine();
+
+    /**
+     * إعدادات المراحل المتعددة (5 مراحل بتدرج ممتع وتصاميم ألوان مستوحاة من الصور)
+     */
+    const STAGES = [
+      {
+        id: 1,
+        name: 'المرحلة 1: المزرعة الخضراء',
+        shortName: 'المزرعة',
+        length: 4200,
+        baseSpeed: 390,
+        bgTop: '#a7f3d0',
+        bgBottom: '#6ee7b7',
+        stripeA: '#f97316',
+        stripeB: '#ffffff',
+        sawRatio: 0.25,
+        crateRatio: 0.55,
+        rivalSpeedFactor: 0.94
+      },
+      {
+        id: 2,
+        name: 'المرحلة 2: مصنع الصناديق',
+        shortName: 'الصناديق',
+        length: 5200,
+        baseSpeed: 430,
+        bgTop: '#bef264',
+        bgBottom: '#86efac',
+        stripeA: '#eab308',
+        stripeB: '#18181b',
+        sawRatio: 0.35,
+        crateRatio: 0.65,
+        rivalSpeedFactor: 0.98
+      },
+      {
+        id: 3,
+        name: 'المرحلة 3: المسار السريع',
+        shortName: 'السريع',
+        length: 6200,
+        baseSpeed: 475,
+        bgTop: '#bae6fd',
+        bgBottom: '#7dd3fc',
+        stripeA: '#ef4444',
+        stripeB: '#ffffff',
+        sawRatio: 0.45,
+        crateRatio: 0.55,
+        rivalSpeedFactor: 1.01
+      },
+      {
+        id: 4,
+        name: 'المرحلة 4: تحدي المناشير',
+        shortName: 'المناشير',
+        length: 7200,
+        baseSpeed: 510,
+        bgTop: '#fde68a',
+        bgBottom: '#fcd34d',
+        stripeA: '#f97316',
+        stripeB: '#18181b',
+        sawRatio: 0.62,
+        crateRatio: 0.45,
+        rivalSpeedFactor: 1.04
+      },
+      {
+        id: 5,
+        name: 'المرحلة 5: البطولة الكبرى',
+        shortName: 'النهائي',
+        length: 8500,
+        baseSpeed: 550,
+        bgTop: '#e9d5ff',
+        bgBottom: '#c084fc',
+        stripeA: '#ec4899',
+        stripeB: '#ffffff',
+        sawRatio: 0.65,
+        crateRatio: 0.60,
+        rivalSpeedFactor: 1.07
+      }
+    ];
+
+    /**
+     * حالة اللعبة والمتغيرات الأساسية
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let unlockedStages = parseInt(localStorage.getItem('chicken_unlocked') || '1', 10);
+    let currentStageIdx = 0;
+    let gameState = 'MENU'; // MENU, PLAYING, PAUSED, RESULT
+
+    // أبعاد منطقية ثابتة للرسم بدقة عالية تتكيف مع أي شاشة
+    const VIEW_W = 1280;
+    const VIEW_H = 720;
+
+    // مساران رئيسيان (علوي وسفلي) كما في لقطة شاشة Chicken Run
+    const LANES_Y = [340, 565];
+
+    let lastTime = 0;
+    let cameraX = 0;
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+
+    // كائن اللاعب (الدجاجة البطلة)
+    let player = null;
+    // الدجاج المنافس (يرتدي قبعة مكسيكية، تاج، خوذة...)
+    let rivals = [];
+    // العوائق والعملات ومنصات التسريع
+    let entities = [];
+    // الجزيئات (ريش، شظايا خشب، غبار)
+    let particles = [];
+    // السحب الخلفية
+    let clouds = [];
+
+    // عناصر الواجهة
+    const menuScreen = document.getElementById('menu-screen');
+    const pauseScreen = document.getElementById('pause-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const hudBar = document.getElementById('hud-bar');
+    const touchControls = document.getElementById('touch-controls');
+    const stageGrid = document.getElementById('stage-grid');
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = container.clientWidth * dpr;
+      canvas.height = container.clientHeight * dpr;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+
+    /**
+     * بناء أزرار المراحل في القائمة الرئيسية
+     */
+    function renderStageGrid() {
+      stageGrid.innerHTML = '';
+      STAGES.forEach((st, index) => {
+        const isUnlocked = st.id <= unlockedStages;
+        const isSelected = index === currentStageIdx;
+
+        const btn = document.createElement('button');
+        btn.className = `p-2 sm:p-3 rounded-2xl border-3 font-black flex flex-col items-center justify-center transition-transform ${
+          isUnlocked
+            ? isSelected
+              ? 'bg-yellow-300 border-purple-950 scale-105 shadow-md text-purple-950'
+              : 'bg-white border-purple-950 text-purple-950 hover:bg-lime-100'
+            : 'bg-gray-200 border-gray-400 text-gray-400 cursor-not-allowed'
+        }`;
+
+        btn.innerHTML = `
+          <span class="text-base sm:text-xl">${isUnlocked ? st.id : '🔒'}</span>
+          <span class="text-[10px] sm:text-xs truncate w-full">${st.shortName}</span>
+        `;
+
+        if (isUnlocked) {
+          btn.addEventListener('click', () => {
+            sound.unlock();
+            sound.playLaneSwitch();
+            currentStageIdx = index;
+            renderStageGrid();
+          });
         }
+        stageGrid.appendChild(btn);
+      });
+    }
 
-        // Configure Marked.js for clean Markdown & Code Blocks
-        marked.setOptions({
-            breaks: true,
-            gfm: true,
-            highlight: function(code, lang) {
-                if (lang && hljs.getLanguage(lang)) {
-                    return hljs.highlight(code, { language: lang }).value;
-                }
-                return hljs.highlightAuto(code).value;
-            }
+    /**
+     * تهيئة مرحلة جديدة
+     */
+    function initStage(stageIndex) {
+      currentStageIdx = stageIndex;
+      const stage = STAGES[stageIndex];
+
+      cameraX = 0;
+      shakeTime = 0;
+      entities = [];
+      particles = [];
+      clouds = [];
+
+      // توليد سحب كرتونية بيضاء في الخلفية
+      for (let i = 0; i < 18; i++) {
+        clouds.push({
+          x: i * 480 + Math.random() * 200,
+          y: 120 + Math.random() * 220,
+          scale: 0.7 + Math.random() * 0.8
         });
+      }
 
-        // ==========================================
-        // 3. UI & NAVIGATION LOGIC
-        // ==========================================
-        function initApp() {
-            loadState();
-            renderPersonas();
-            renderHistoryList();
-            updatePersonaBadge();
-            setupSwipeGestures();
-        }
+      // تهيئة اللاعب
+      player = {
+        x: 240,
+        lane: 1, // يبدأ في المسار السفلي
+        y: LANES_Y[1],
+        vy: 0,
+        jumpOffset: 0,
+        isGrounded: true,
+        speed: stage.baseSpeed,
+        baseSpeed: stage.baseSpeed,
+        dashTimer: 0,
+        dashCooldown: 0,
+        boostTimer: 0,
+        invulnTimer: 0,
+        hearts: 3,
+        coins: 0,
+        trail: [],
+        animTime: 0,
+        finished: false,
+        finishTime: 0
+      };
 
-        function toggleDrawer(open) {
-            const drawer = document.getElementById('side-drawer');
-            const backdrop = document.getElementById('drawer-backdrop');
-            if (open) {
-                drawer.classList.remove('translate-x-full');
-                backdrop.classList.remove('opacity-0', 'pointer-events-none');
-                triggerHaptic(10);
-            } else {
-                drawer.classList.add('translate-x-full');
-                backdrop.classList.add('opacity-0', 'pointer-events-none');
-            }
-        }
+      // تهيئة 3 دجاجات منافسة بقبعات مميزة كما في الصور المرجعية
+      const rivalConfigs = [
+        { name: 'سومبريرو', hat: 'sombrero', color: '#ffffff', lane: 0, speedMult: stage.rivalSpeedFactor * 0.97 },
+        { name: 'الأزرق', hat: 'cap', color: '#e0f2fe', lane: 1, speedMult: stage.rivalSpeedFactor * 1.01 },
+        { name: 'الملكي', hat: 'crown', color: '#fef9c3', lane: 0, speedMult: stage.rivalSpeedFactor * 1.04 }
+      ];
 
-        // Touch swipe gesture to open/close drawer smoothly on mobile
-        function setupSwipeGestures() {
-            let touchStartX = 0;
-            let touchStartY = 0;
+      rivals = rivalConfigs.map((cfg, i) => ({
+        ...cfg,
+        x: 220 - i * 25,
+        y: LANES_Y[cfg.lane],
+        jumpOffset: 0,
+        vy: 0,
+        isGrounded: true,
+        animTime: i * 1.5,
+        stunTimer: 0,
+        finished: false,
+        finishTime: 0
+      }));
 
-            document.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-                touchStartY = e.changedTouches[0].screenY;
-            }, { passive: true });
+      // توليد عناصر المرحلة على طول المسار
+      generateLevelEntities(stage);
+      updateHud();
+    }
 
-            document.addEventListener('touchend', (e) => {
-                const touchEndX = e.changedTouches[0].screenX;
-                const touchEndY = e.changedTouches[0].screenY;
-                const deltaX = touchEndX - touchStartX;
-                const deltaY = Math.abs(touchEndY - touchStartY);
+    /**
+     * توليد الصناديق الخشبية (X)، المناشير الدوارة، منصات التسريع (>>>)، وحبات الذرة
+     */
+    function generateLevelEntities(stage) {
+      let x = 750;
+      const endX = stage.length - 450;
 
-                // Swipe left from right edge -> open drawer (RTL)
-                if (touchStartX > window.innerWidth - 45 && deltaX < -55 && deltaY < 50) {
-                    toggleDrawer(true);
-                }
-                // Swipe right -> close drawer
-                if (deltaX > 70 && deltaY < 50) {
-                    toggleDrawer(false);
-                }
-            }, { passive: true });
-        }
+      while (x < endX) {
+        const lane = Math.random() < 0.5 ? 0 : 1;
+        const otherLane = lane === 0 ? 1 : 0;
+        const roll = Math.random();
 
-        function renderPersonas() {
-            const container = document.getElementById('persona-list');
-            container.innerHTML = PERSONAS.map(p => {
-                const active = p.id === state.selectedPersonaId;
-                return `
-                    <button onclick="selectPersona('${p.id}')" class="w-full text-right p-2.5 rounded-xl border transition flex items-center gap-3 btn-press ${active ? 'bg-indigo-600/20 border-indigo-500/60 text-white' : 'bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/[0.07]'}">
-                        <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
-                            <i class="ph-duotone ${p.icon} ${p.color} text-lg"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="text-xs font-bold truncate">${p.name}</div>
-                            <div class="text-[10px] text-gray-400 truncate">${p.desc}</div>
-                        </div>
-                        ${active ? '<i class="ph-fill ph-check-circle text-indigo-400 text-base"></i>' : ''}
-                    </button>
-                `;
-            }).join('');
-        }
+        if (roll < 0.24) {
+          // منصة تسريع صفراء (>>>)
+          entities.push({
+            type: 'boost',
+            x: x,
+            lane: lane,
+            y: LANES_Y[lane],
+            w: 110,
+            h: 24,
+            triggered: false
+          });
 
-        function selectPersona(id) {
-            state.selectedPersonaId = id;
-            saveState();
-            renderPersonas();
-            updatePersonaBadge();
-            toggleDrawer(false);
-            const persona = PERSONAS.find(p => p.id === id);
-            showToast(`تم التبديل إلى: ${persona.name}`);
-        }
-
-        function updatePersonaBadge() {
-            const persona = PERSONAS.find(p => p.id === state.selectedPersonaId) || PERSONAS[0];
-            const badge = document.getElementById('active-persona-badge');
-            badge.innerHTML = `
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span>${persona.name}</span>
-            `;
-        }
-
-        function renderHistoryList() {
-            const container = document.getElementById('history-list');
-            if (!state.chats.length) {
-                container.innerHTML = `<p class="text-[11px] text-gray-500 text-center py-4">لا توجد محادثات سابقة</p>`;
-                return;
-            }
-            container.innerHTML = state.chats.map(chat => {
-                const isCurrent = chat.id === state.currentChatId;
-                return `
-                    <div class="flex items-center gap-1 group">
-                        <button onclick="loadChat('${chat.id}')" class="flex-1 text-right py-2 px-3 rounded-xl text-xs truncate transition flex items-center gap-2 ${isCurrent ? 'bg-white/10 text-white font-semibold' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'}">
-                            <i class="ph ph-chat-circle-text shrink-0 text-indigo-400"></i>
-                            <span class="truncate">${escapeHtml(chat.title)}</span>
-                        </button>
-                        <button onclick="deleteChat('${chat.id}')" class="p-2 text-gray-500 hover:text-rose-400 rounded-lg btn-press">
-                            <i class="ph ph-trash text-xs"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function startNewChat() {
-            state.currentChatId = null;
-            removeAttachedImage();
-            document.getElementById('messages-list').innerHTML = '';
-            document.getElementById('messages-list').classList.add('hidden');
-            document.getElementById('welcome-screen').classList.remove('hidden');
-            renderHistoryList();
-            toggleDrawer(false);
-            triggerHaptic(12);
-        }
-
-        function loadChat(chatId) {
-            const chat = state.chats.find(c => c.id === chatId);
-            if (!chat) return;
-            state.currentChatId = chat.id;
-            if (chat.personaId) {
-                state.selectedPersonaId = chat.personaId;
-                renderPersonas();
-                updatePersonaBadge();
-            }
-            document.getElementById('welcome-screen').classList.add('hidden');
-            const list = document.getElementById('messages-list');
-            list.classList.remove('hidden');
-            list.innerHTML = '';
-
-            chat.messages.forEach(msg => {
-                appendMessageToUI(msg.role, msg.text, msg.imageDataUrl, false);
+          // صف ذرة بعد منصة التسريع
+          for (let c = 1; c <= 3; c++) {
+            entities.push({
+              type: 'coin',
+              x: x + c * 65,
+              lane: lane,
+              y: LANES_Y[lane] - 35,
+              collected: false
             });
+          }
+        } else if (roll < 0.24 + stage.crateRatio * 0.45) {
+          // صندوق رمادي بعلامة X (يمكن القفز فوقه أو تحطيمه بالاندفاع!)
+          entities.push({
+            type: 'crate',
+            x: x,
+            lane: lane,
+            y: LANES_Y[lane],
+            w: 58,
+            h: 58,
+            broken: false
+          });
 
-            renderHistoryList();
-            toggleDrawer(false);
-            scrollToBottom();
-        }
+          // عملة في المسار الآخر لتشجيع المناورة
+          entities.push({
+            type: 'coin',
+            x: x + 20,
+            lane: otherLane,
+            y: LANES_Y[otherLane] - 35,
+            collected: false
+          });
+        } else if (roll < 0.9) {
+          // منشار معدني دوار (يجب القفز فوقه أو تغيير المسار)
+          entities.push({
+            type: 'saw',
+            x: x,
+            lane: lane,
+            y: LANES_Y[lane],
+            radius: 32,
+            angle: 0
+          });
 
-        function deleteChat(chatId) {
-            state.chats = state.chats.filter(c => c.id !== chatId);
-            if (state.currentChatId === chatId) {
-                startNewChat();
-            }
-            saveState();
-            renderHistoryList();
-        }
-
-        function clearAllHistory() {
-            state.chats = [];
-            saveState();
-            startNewChat();
-            showToast('تم مسح جميع المحادثات');
-        }
-
-        // ==========================================
-        // 4. INPUT, IMAGE UPLOAD & VOICE-TO-TEXT
-        // ==========================================
-        function autoResizeTextarea(el) {
-            el.style.height = 'auto';
-            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
-        }
-
-        function handleInputKeydown(e) {
-            // Send on Enter without Shift on desktop, allow new lines smoothly
-            if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 768) {
-                e.preventDefault();
-                sendMessage();
-            }
-        }
-
-        function usePrompt(text) {
-            const input = document.getElementById('user-input');
-            input.value = text;
-            autoResizeTextarea(input);
-            sendMessage();
-        }
-
-        function insertQuickPrefix(prefix) {
-            const input = document.getElementById('user-input');
-            input.value = prefix + input.value;
-            input.focus();
-            autoResizeTextarea(input);
-            triggerHaptic(8);
-        }
-
-        function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const dataUrl = e.target.result;
-                const base64 = dataUrl.split(',')[1];
-                state.attachedImage = {
-                    base64: base64,
-                    mimeType: file.type || 'image/jpeg',
-                    dataUrl: dataUrl
-                };
-                document.getElementById('image-preview-thumb').src = dataUrl;
-                document.getElementById('image-preview-container').classList.remove('hidden');
-                triggerHaptic(15);
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-
-        function removeAttachedImage() {
-            state.attachedImage = null;
-            document.getElementById('image-preview-container').classList.add('hidden');
-            document.getElementById('image-preview-thumb').src = '';
-        }
-
-        // Web Speech API for Arabic Voice Recognition
-        let recognition = null;
-        function toggleVoiceInput() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                showToast('المتصفح لا يدعم الإدخال الصوتي المباشر', 'warning');
-                return;
-            }
-
-            if (state.isRecording && recognition) {
-                recognition.stop();
-                return;
-            }
-
-            recognition = new SpeechRecognition();
-            recognition.lang = 'ar-SA';
-            recognition.interimResults = true;
-            recognition.continuous = false;
-
-            const micBtn = document.getElementById('mic-btn');
-            const micIcon = document.getElementById('mic-icon');
-            const input = document.getElementById('user-input');
-            const initialText = input.value;
-
-            recognition.onstart = () => {
-                state.isRecording = true;
-                micBtn.classList.add('mic-recording');
-                micIcon.className = 'ph-fill ph-waveform text-xl';
-                triggerHaptic(20);
-                showToast('تحدث الآن... أستمع إليك');
-            };
-
-            recognition.onresult = (event) => {
-                let transcript = '';
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    transcript += event.results[i][0].transcript;
-                }
-                input.value = (initialText ? initialText + ' ' : '') + transcript;
-                autoResizeTextarea(input);
-            };
-
-            recognition.onerror = () => {
-                stopVoiceUI();
-                showToast('تعذر التقاط الصوت، حاول مرة أخرى', 'warning');
-            };
-
-            recognition.onend = () => {
-                stopVoiceUI();
-            };
-
-            recognition.start();
-        }
-
-        function stopVoiceUI() {
-            state.isRecording = false;
-            const micBtn = document.getElementById('mic-btn');
-            const micIcon = document.getElementById('mic-icon');
-            micBtn.classList.remove('mic-recording');
-            micIcon.className = 'ph ph-microphone text-xl';
-        }
-
-        // ==========================================
-        // 5. CORE AI ENGINE (GEMINI API + RETRY)
-        // ==========================================
-        async function fetchGeminiWithBackoff(payload) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-            const delays = [1000, 2000, 4000, 8000];
-
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-
-                    const data = await response.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error('Empty response from model');
-                    return text;
-                } catch (err) {
-                    if (attempt === delays.length) throw err;
-                    await new Promise(res => setTimeout(res, delays[attempt]));
-                }
-            }
-        }
-
-        async function sendMessage() {
-            if (state.isGenerating) return;
-
-            const input = document.getElementById('user-input');
-            const rawText = input.value.trim();
-            const imageObj = state.attachedImage;
-
-            if (!rawText && !imageObj) return;
-
-            const promptText = rawText || 'حلل هذه الصورة واشرح محتواها بالتفصيل.';
-
-            // Initialize chat session if new
-            if (!state.currentChatId) {
-                const newId = 'chat_' + Date.now();
-                state.currentChatId = newId;
-                state.chats.unshift({
-                    id: newId,
-                    title: promptText.slice(0, 36) + (promptText.length > 36 ? '...' : ''),
-                    personaId: state.selectedPersonaId,
-                    updatedAt: Date.now(),
-                    messages: []
-                });
-            }
-
-            const currentChat = state.chats.find(c => c.id === state.currentChatId);
-
-            // Clear input & UI welcome state
-            input.value = '';
-            input.style.height = 'auto';
-            removeAttachedImage();
-            document.getElementById('welcome-screen').classList.add('hidden');
-            document.getElementById('messages-list').classList.remove('hidden');
-
-            // Save and render User Message
-            const userMsg = {
-                role: 'user',
-                text: promptText,
-                imageDataUrl: imageObj ? imageObj.dataUrl : null,
-                imageBase64: imageObj ? imageObj.base64 : null,
-                imageMime: imageObj ? imageObj.mimeType : null
-            };
-            currentChat.messages.push(userMsg);
-            appendMessageToUI('user', userMsg.text, userMsg.imageDataUrl, true);
-            renderHistoryList();
-            triggerHaptic(12);
-
-            // Show AI Typing Bubble
-            state.isGenerating = true;
-            document.getElementById('send-btn').disabled = true;
-            const typingId = showTypingIndicator();
-            scrollToBottom();
-
-            try {
-                // Build Multi-turn Gemini Contents Payload
-                const contents = currentChat.messages.map(m => {
-                    const parts = [{ text: m.text }];
-                    if (m.imageBase64) {
-                        parts.push({
-                            inlineData: {
-                                mimeType: m.imageMime || 'image/jpeg',
-                                data: m.imageBase64
-                            }
-                        });
-                    }
-                    return {
-                        role: m.role === 'user' ? 'user' : 'model',
-                        parts: parts
-                    };
-                });
-
-                const activePersona = PERSONAS.find(p => p.id === state.selectedPersonaId) || PERSONAS[0];
-
-                const payload = {
-                    contents: contents,
-                    systemInstruction: {
-                        parts: [{ text: activePersona.systemPrompt }]
-                    },
-                    generationConfig: {
-                        temperature: 0.75,
-                        maxOutputTokens: 2048
-                    }
-                };
-
-                const aiResponseText = await fetchGeminiWithBackoff(payload);
-
-                removeTypingIndicator(typingId);
-
-                // Save and stream-reveal AI response
-                currentChat.messages.push({ role: 'model', text: aiResponseText });
-                currentChat.updatedAt = Date.now();
-                saveState();
-
-                await streamRevealMessage(aiResponseText);
-                triggerHaptic(10);
-
-            } catch (error) {
-                removeTypingIndicator(typingId);
-                appendMessageToUI('model', 'عذراً، حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', null, true);
-            } finally {
-                state.isGenerating = false;
-                document.getElementById('send-btn').disabled = false;
-                scrollToBottom();
-            }
-        }
-
-        // ==========================================
-        // 6. MESSAGE RENDERING, STREAM REVEAL & ACTIONS
-        // ==========================================
-        function appendMessageToUI(role, text, imageDataUrl = null, animate = true) {
-            const list = document.getElementById('messages-list');
-            const wrapper = document.createElement('div');
-            wrapper.className = `flex flex-col ${role === 'user' ? 'items-start' : 'items-end'} ${animate ? 'msg-animate' : ''}`;
-
-            if (role === 'user') {
-                // User bubble (Right-aligned in RTL via items-start)
-                wrapper.innerHTML = `
-                    <div class="max-w-[85%] rounded-3xl rounded-tr-md bg-gradient-to-br from-indigo-600 to-purple-600 text-white px-4 py-3 shadow-lg shadow-indigo-950/40">
-                        ${imageDataUrl ? `<img src="${imageDataUrl}" class="rounded-2xl max-h-52 w-auto object-cover mb-2 border border-white/20" alt="صورة مرفقة">` : ''}
-                        <p class="text-[15px] leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
-                    </div>
-                `;
-            } else {
-                // AI bubble (Left-aligned in RTL via items-end)
-                const msgId = 'ai_msg_' + Date.now() + Math.floor(Math.random() * 1000);
-                wrapper.innerHTML = `
-                    <div class="max-w-[94%] w-full rounded-3xl rounded-tl-md bg-slate-800/80 border border-white/10 px-4 py-3.5 shadow-xl backdrop-blur-md">
-                        <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/5">
-                            <div class="flex items-center gap-1.5">
-                                <div class="w-5 h-5 rounded-md bg-indigo-500/20 flex items-center justify-center">
-                                    <i class="ph-fill ph-sparkle text-indigo-400 text-xs"></i>
-                                </div>
-                                <span class="text-[11px] font-bold text-indigo-300">المساعد الذكي</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="speakText('${msgId}')" title="استماع صوتي" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-indigo-300 transition btn-press">
-                                    <i class="ph ph-speaker-high text-sm"></i>
-                                </button>
-                                <button onclick="copyMessageText('${msgId}')" title="نسخ الرد" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-emerald-300 transition btn-press">
-                                    <i class="ph ph-copy text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div id="${msgId}" class="markdown-body text-gray-100" data-raw="${encodeURIComponent(text)}">
-                            ${renderMarkdownWithCodeCopy(text)}
-                        </div>
-                    </div>
-                `;
-            }
-
-            list.appendChild(wrapper);
-            scrollToBottom();
-        }
-
-        // Smooth word-by-word reveal for ultra-responsive feel
-        async function streamRevealMessage(fullText) {
-            const list = document.getElementById('messages-list');
-            const wrapper = document.createElement('div');
-            wrapper.className = 'flex flex-col items-end msg-animate';
-
-            const msgId = 'ai_msg_' + Date.now();
-            wrapper.innerHTML = `
-                <div class="max-w-[94%] w-full rounded-3xl rounded-tl-md bg-slate-800/80 border border-white/10 px-4 py-3.5 shadow-xl backdrop-blur-md">
-                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/5">
-                        <div class="flex items-center gap-1.5">
-                            <div class="w-5 h-5 rounded-md bg-indigo-500/20 flex items-center justify-center">
-                                <i class="ph-fill ph-sparkle text-indigo-400 text-xs"></i>
-                            </div>
-                            <span class="text-[11px] font-bold text-indigo-300">المساعد الذكي</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <button onclick="speakText('${msgId}')" title="استماع صوتي" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-indigo-300 transition btn-press">
-                                <i class="ph ph-speaker-high text-sm"></i>
-                            </button>
-                            <button onclick="copyMessageText('${msgId}')" title="نسخ الرد" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-emerald-300 transition btn-press">
-                                <i class="ph ph-copy text-sm"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="${msgId}" class="markdown-body text-gray-100" data-raw="${encodeURIComponent(fullText)}"></div>
-                </div>
-            `;
-            list.appendChild(wrapper);
-
-            const contentEl = document.getElementById(msgId);
-            const chunks = fullText.split(' ');
-            let current = '';
-            const step = Math.max(1, Math.ceil(chunks.length / 45)); // Complete smoothly in ~0.8s
-
-            for (let i = 0; i < chunks.length; i += step) {
-                current += chunks.slice(i, i + step).join(' ') + ' ';
-                contentEl.innerHTML = marked.parse(current);
-                scrollToBottom();
-                await new Promise(r => setTimeout(r, 18));
-            }
-
-            contentEl.innerHTML = renderMarkdownWithCodeCopy(fullText);
-            scrollToBottom();
-        }
-
-        // Inject Copy Buttons into Code Blocks
-        function renderMarkdownWithCodeCopy(markdownText) {
-            const rawHtml = marked.parse(markdownText);
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = rawHtml;
-
-            const preBlocks = tempDiv.querySelectorAll('pre');
-            preBlocks.forEach((pre, index) => {
-                const codeEl = pre.querySelector('code');
-                const codeText = codeEl ? codeEl.innerText : pre.innerText;
-                const encodedCode = encodeURIComponent(codeText);
-
-                const headerBar = document.createElement('div');
-                headerBar.className = 'flex items-center justify-between px-3 py-1.5 bg-white/[0.04] border-b border-white/10 text-[11px] text-gray-400 font-sans';
-                headerBar.innerHTML = `
-                    <span>كود برمجي</span>
-                    <button onclick="copyCodeBlock('${encodedCode}')" class="flex items-center gap-1 text-indigo-300 hover:text-white py-0.5 px-2 rounded bg-white/5 btn-press">
-                        <i class="ph ph-copy"></i>
-                        <span>نسخ الكود</span>
-                    </button>
-                `;
-                pre.insertBefore(headerBar, pre.firstChild);
+          // عملة فوق المنشار لمكافأة القفز المتقن
+          entities.push({
+            type: 'coin',
+            x: x,
+            lane: lane,
+            y: LANES_Y[lane] - 115,
+            collected: false
+          });
+        } else {
+          // قوس من حبات الذرة
+          for (let c = 0; c < 4; c++) {
+            entities.push({
+              type: 'coin',
+              x: x + c * 55,
+              lane: lane,
+              y: LANES_Y[lane] - 38 - Math.sin((c / 3) * Math.PI) * 55,
+              collected: false
             });
-
-            return tempDiv.innerHTML;
+          }
         }
 
-        function showTypingIndicator() {
-            const list = document.getElementById('messages-list');
-            const id = 'typing_' + Date.now();
-            const el = document.createElement('div');
-            el.id = id;
-            el.className = 'flex flex-col items-end msg-animate';
-            el.innerHTML = `
-                <div class="rounded-3xl rounded-tl-md bg-slate-800/80 border border-white/10 px-4 py-3.5 flex items-center gap-2">
-                    <i class="ph-fill ph-sparkle text-indigo-400 text-sm animate-spin" style="animation-duration: 3s;"></i>
-                    <div class="flex items-center gap-1 px-1">
-                        <span class="w-2 h-2 rounded-full bg-indigo-400 typing-dot"></span>
-                        <span class="w-2 h-2 rounded-full bg-purple-400 typing-dot"></span>
-                        <span class="w-2 h-2 rounded-full bg-pink-400 typing-dot"></span>
-                    </div>
-                </div>
-            `;
-            list.appendChild(el);
-            return id;
+        // مسافة آمنة وعادلة بين العوائق تتناسب مع سرعة المرحلة
+        x += 340 + Math.random() * 190;
+      }
+    }
+
+    /**
+     * إجراءات تحكم اللاعب
+     */
+    function actionJump() {
+      if (gameState !== 'PLAYING' || !player || player.finished) return;
+      if (player.isGrounded) {
+        player.vy = -780;
+        player.isGrounded = false;
+        sound.playJump();
+        spawnParticles(player.x, player.y, '#ffffff', 7, 'dust');
+      }
+    }
+
+    function actionSwitchLane() {
+      if (gameState !== 'PLAYING' || !player || player.finished) return;
+      player.lane = player.lane === 0 ? 1 : 0;
+      sound.playLaneSwitch();
+      spawnParticles(player.x, player.y - 20, '#fef08a', 6, 'feather');
+    }
+
+    function actionSlam() {
+      if (gameState !== 'PLAYING' || !player || player.finished) return;
+      if (!player.isGrounded) {
+        player.vy = 1150;
+        sound.playSlam();
+      } else if (player.lane === 0) {
+        player.lane = 1;
+        sound.playLaneSwitch();
+      }
+    }
+
+    function actionDash() {
+      if (gameState !== 'PLAYING' || !player || player.finished) return;
+      if (player.dashCooldown <= 0) {
+        player.dashTimer = 0.45;
+        player.dashCooldown = 0.9;
+        sound.playDash();
+        spawnParticles(player.x - 20, player.y - 25, '#a855f7', 10, 'speed');
+      }
+    }
+
+    /**
+     * توليد الجزيئات البصرية (ريش، غبار، شظايا)
+     */
+    function spawnParticles(x, y, color, count, kind = 'dust') {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 80 + Math.random() * 240;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed - (kind === 'speed' ? 180 : 0),
+          vy: Math.sin(angle) * speed - 80,
+          size: kind === 'feather' ? 10 : 6 + Math.random() * 6,
+          color,
+          kind,
+          alpha: 1,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 10
+        });
+      }
+    }
+
+    /**
+     * تحديث منطق اللعبة (60 إطار في الثانية)
+     */
+    function update(dt) {
+      if (gameState !== 'PLAYING') return;
+
+      const stage = STAGES[currentStageIdx];
+
+      if (shakeTime > 0) {
+        shakeTime -= dt;
+      }
+
+      // تحديث اللاعب
+      player.animTime += dt * 16;
+      if (player.dashTimer > 0) player.dashTimer -= dt;
+      if (player.dashCooldown > 0) player.dashCooldown -= dt;
+      if (player.boostTimer > 0) player.boostTimer -= dt;
+      if (player.invulnTimer > 0) player.invulnTimer -= dt;
+
+      // حساب السرعة الحالية
+      let speedMult = 1;
+      if (player.dashTimer > 0) speedMult = 1.65;
+      else if (player.boostTimer > 0) speedMult = 1.45;
+      else if (player.invulnTimer > 0.7) speedMult = 0.65;
+
+      player.speed = player.baseSpeed * speedMult;
+      player.x += player.speed * dt;
+
+      // الانتقال السلس بين المسار العلوي والسفلي
+      const targetY = LANES_Y[player.lane];
+      player.y += (targetY - player.y) * Math.min(1, dt * 16);
+
+      // فيزياء القفز
+      if (!player.isGrounded) {
+        player.vy += 2150 * dt;
+        player.jumpOffset += player.vy * dt;
+        if (player.jumpOffset >= 0) {
+          player.jumpOffset = 0;
+          player.vy = 0;
+          player.isGrounded = true;
+          spawnParticles(player.x, player.y, '#ffffff', 5, 'dust');
+        }
+      }
+
+      // تسجيل أثر السرعة خلف الدجاجة (كما في الصورة 1)
+      if (player.dashTimer > 0 || player.boostTimer > 0) {
+        player.trail.push({
+          x: player.x,
+          y: player.y + player.jumpOffset,
+          alpha: 0.75
+        });
+      }
+      for (let i = player.trail.length - 1; i >= 0; i--) {
+        player.trail[i].alpha -= dt * 3.5;
+        if (player.trail[i].alpha <= 0) player.trail.splice(i, 1);
+      }
+
+      // تحديث الكاميرا لتتبع اللاعب بسلاسة
+      cameraX = player.x - 260;
+
+      // تحديث الدجاج المنافس (ذكاء اصطناعي بسيط لتفادي العوائق)
+      rivals.forEach((r) => {
+        if (r.finished) return;
+        r.animTime += dt * 15;
+
+        if (r.stunTimer > 0) {
+          r.stunTimer -= dt;
+          return;
         }
 
-        function removeTypingIndicator(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
+        // فحص العوائق القادمة أمام المنافس
+        const ahead = entities.find(
+          (e) =>
+            !e.broken &&
+            (e.type === 'crate' || e.type === 'saw') &&
+            e.lane === r.lane &&
+            e.x > r.x &&
+            e.x - r.x < 170
+        );
+
+        if (ahead && r.isGrounded) {
+          if (Math.random() < 0.55) {
+            r.vy = -740;
+            r.isGrounded = false;
+          } else {
+            r.lane = r.lane === 0 ? 1 : 0;
+          }
         }
 
-        // ==========================================
-        // 7. CLIPBOARD, TTS & UTILITY HELPERS
-        // ==========================================
-        function copyToClipboardFallback(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('تم النسخ إلى الحافظة');
-                triggerHaptic(10);
-            } catch (err) {
-                showToast('تعذر النسخ', 'warning');
+        const rTargetY = LANES_Y[r.lane];
+        r.y += (rTargetY - r.y) * Math.min(1, dt * 14);
+
+        if (!r.isGrounded) {
+          r.vy += 2100 * dt;
+          r.jumpOffset += r.vy * dt;
+          if (r.jumpOffset >= 0) {
+            r.jumpOffset = 0;
+            r.vy = 0;
+            r.isGrounded = true;
+          }
+        }
+
+        r.x += stage.baseSpeed * r.speedMult * dt;
+
+        if (r.x >= stage.length) {
+          r.finished = true;
+          r.finishTime = performance.now();
+        }
+      });
+
+      // تحديث العوائق والتصادمات
+      const playerFootY = player.y + player.jumpOffset;
+      const isDashing = player.dashTimer > 0;
+
+      entities.forEach((ent) => {
+        if (ent.type === 'saw') {
+          ent.angle += dt * 9;
+        }
+
+        // تجاهل العناصر البعيدة
+        if (Math.abs(ent.x - player.x) > 150) return;
+        if (ent.lane !== player.lane) return;
+
+        if (ent.type === 'coin' && !ent.collected) {
+          const dx = Math.abs(ent.x - player.x);
+          const dy = Math.abs(ent.y - (playerFootY - 30));
+          if (dx < 48 && dy < 52) {
+            ent.collected = true;
+            player.coins += 1;
+            sound.playCoin();
+            spawnParticles(ent.x, ent.y, '#facc15', 7, 'spark');
+          }
+        } else if (ent.type === 'boost' && !ent.triggered) {
+          if (Math.abs(ent.x - player.x) < 60 && Math.abs(player.jumpOffset) < 25) {
+            ent.triggered = true;
+            player.boostTimer = 0.85;
+            sound.playBoostPad();
+            spawnParticles(ent.x, ent.y - 10, '#f59e0b', 10, 'speed');
+          }
+        } else if (ent.type === 'crate' && !ent.broken) {
+          const dx = Math.abs(ent.x - player.x);
+          const clearedHeight = Math.abs(player.jumpOffset) > 48;
+
+          if (dx < 44 && !clearedHeight) {
+            if (isDashing || player.boostTimer > 0) {
+              // تحطيم الصندوق بقوة الاندفاع!
+              ent.broken = true;
+              player.coins += 2;
+              sound.playSmash();
+              triggerShake(0.18, 8);
+              spawnParticles(ent.x, ent.y - 25, '#9ca3af', 14, 'debris');
+            } else if (player.invulnTimer <= 0) {
+              ent.broken = true;
+              damagePlayer();
             }
-            document.body.removeChild(textarea);
+          }
+        } else if (ent.type === 'saw') {
+          const dx = Math.abs(ent.x - player.x);
+          const clearedHeight = Math.abs(player.jumpOffset) > 52;
+
+          if (dx < 38 && !clearedHeight && player.invulnTimer <= 0) {
+            damagePlayer();
+          }
+        }
+      });
+
+      // تحديث الجزيئات
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 500 * dt;
+        p.rot += p.vRot * dt;
+        p.alpha -= dt * 1.8;
+        if (p.alpha <= 0) particles.splice(i, 1);
+      }
+
+      // التحقق من الوصول لخط النهاية
+      if (player.x >= stage.length && !player.finished) {
+        player.finished = true;
+        finishStage(true);
+      }
+
+      updateHud();
+    }
+
+    function damagePlayer() {
+      player.hearts -= 1;
+      player.invulnTimer = 1.2;
+      sound.playHurt();
+      triggerShake(0.3, 12);
+      spawnParticles(player.x, player.y - 30, '#ffffff', 14, 'feather');
+
+      if (player.hearts <= 0) {
+        finishStage(false);
+      }
+    }
+
+    function triggerShake(duration, intensity) {
+      shakeTime = duration;
+      shakeIntensity = intensity;
+    }
+
+    /**
+     * حساب ترتيب اللاعب الحالي بين الدجاجات الأربعة
+     */
+    function getPlayerRank() {
+      let rank = 1;
+      rivals.forEach((r) => {
+        if (r.x > player.x) rank++;
+      });
+      return rank;
+    }
+
+    function updateHud() {
+      const stage = STAGES[currentStageIdx];
+      const pct = Math.min(100, Math.max(0, Math.floor((player.x / stage.length) * 100)));
+      const rank = getPlayerRank();
+
+      document.getElementById('hud-stage-name').textContent = stage.shortName;
+      document.getElementById('hud-rank').textContent = `المركز: ${rank}/4`;
+      document.getElementById('hud-percent').textContent = `${pct}%`;
+      document.getElementById('hud-progress-fill').style.width = `${pct}%`;
+      document.getElementById('hud-coins').textContent = player.coins;
+
+      const heartsEl = document.getElementById('hud-hearts');
+      heartsEl.innerHTML = '❤️'.repeat(Math.max(0, player.hearts)) + '🖤'.repeat(Math.max(0, 3 - player.hearts));
+    }
+
+    /**
+     * إنهاء المرحلة وعرض النتيجة
+     */
+    function finishStage(survived) {
+      gameState = 'RESULT';
+      sound.stopBgm();
+      touchControls.classList.add('hidden');
+      hudBar.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const rank = getPlayerRank();
+      const won = survived && rank <= 2;
+
+      const badge = document.getElementById('result-badge');
+      const title = document.getElementById('result-title');
+      const subtitle = document.getElementById('result-subtitle');
+      const nextBtn = document.getElementById('next-stage-btn');
+
+      document.getElementById('res-rank').textContent = `${rank} / 4`;
+      document.getElementById('res-coins').textContent = player.coins;
+
+      if (won) {
+        sound.playWin();
+        badge.textContent = rank === 1 ? 'المركز الأول! 🏆' : 'المركز الثاني! 🥈';
+        badge.className = 'inline-block px-4 py-1 rounded-full font-black text-sm border-2 border-purple-950 mb-2 bg-yellow-300 text-purple-950';
+        title.textContent = 'رائع! اجتزت السباق';
+        document.getElementById('res-stars').textContent = rank === 1 ? '⭐⭐⭐' : '⭐⭐';
+
+        if (currentStageIdx + 1 < STAGES.length) {
+          unlockedStages = Math.max(unlockedStages, currentStageIdx + 2);
+          localStorage.setItem('chicken_unlocked', unlockedStages.toString());
+          subtitle.textContent = `تم فتح ${STAGES[currentStageIdx + 1].name}`;
+          nextBtn.classList.remove('hidden');
+        } else {
+          subtitle.textContent = 'أنت بطل سباق الدجاج بلا منازع! 🎉';
+          nextBtn.classList.add('hidden');
+        }
+      } else {
+        sound.playLose();
+        badge.textContent = !survived ? 'نفدت القلوب! 💥' : `المركز ${rank}`;
+        badge.className = 'inline-block px-4 py-1 rounded-full font-black text-sm border-2 border-purple-950 mb-2 bg-rose-500 text-white';
+        title.textContent = 'حاول مرة أخرى!';
+        subtitle.textContent = 'استخدم الاندفاع ⚡ لتحطيم الصناديق والوصول ضمن المركزين الأول أو الثاني';
+        document.getElementById('res-stars').textContent = '⭐';
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    /**
+     * دوال الرسم الكرتوني المتجهي (مستوحاة بدقة من الصور المرجعية)
+     */
+    function draw() {
+      ctx.save();
+      const scaleX = canvas.width / VIEW_W;
+      const scaleY = canvas.height / VIEW_H;
+      ctx.scale(scaleX, scaleY);
+
+      // اهتزاز الكاميرا عند التصادم
+      if (shakeTime > 0) {
+        const sx = (Math.random() - 0.5) * shakeIntensity;
+        const sy = (Math.random() - 0.5) * shakeIntensity;
+        ctx.translate(sx, sy);
+      }
+
+      const stage = STAGES[currentStageIdx];
+
+      // 1. الخلفية المتدرجة الزاهية
+      const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+      grad.addColorStop(0, stage.bgTop);
+      grad.addColorStop(1, stage.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+      // 2. السحب البيضاء الكرتونية في الخلفية
+      drawClouds();
+
+      // 3. الحواف المخططة العلوية والسفلية (Hazard Stripes كما في الصور)
+      drawHazardBorders(stage);
+
+      // 4. رسم المنصات والمسارات (العلوي والسفلي)
+      drawTracks(stage);
+
+      // 5. رسم خط النهاية المربع
+      drawFinishLine(stage);
+
+      // 6. رسم العناصر (منصات التسريع، الصناديق X، المناشير، الذرة)
+      drawEntities();
+
+      // 7. رسم الدجاج المنافس
+      rivals.forEach((r) => drawChicken(r, false));
+
+      // 8. رسم الدجاجة البطلة مع خطوط السرعة
+      if (player) {
+        drawPlayerTrail();
+        drawChicken(player, true);
+      }
+
+      // 9. رسم الجزيئات
+      drawParticles();
+
+      ctx.restore();
+    }
+
+    function drawClouds() {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      clouds.forEach((c) => {
+        const screenX = ((c.x - cameraX * 0.35) % (VIEW_W + 400) + (VIEW_W + 400)) % (VIEW_W + 400) - 200;
+        ctx.save();
+        ctx.translate(screenX, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.beginPath();
+        ctx.arc(0, 0, 45, 0, Math.PI * 2);
+        ctx.arc(40, -12, 55, 0, Math.PI * 2);
+        ctx.arc(85, 0, 42, 0, Math.PI * 2);
+        ctx.arc(40, 15, 45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawHazardBorders(stage) {
+      const borderH = 26;
+      const stripeW = 44;
+      const offset = -(cameraX % (stripeW * 2));
+
+      // الشريط العلوي والسفلي
+      [0, VIEW_H - borderH].forEach((by) => {
+        ctx.fillStyle = stage.stripeB;
+        ctx.fillRect(0, by, VIEW_W, borderH);
+
+        ctx.fillStyle = stage.stripeA;
+        for (let sx = offset - stripeW * 2; sx < VIEW_W + stripeW * 2; sx += stripeW * 2) {
+          ctx.beginPath();
+          ctx.moveTo(sx, by);
+          ctx.lineTo(sx + stripeW, by);
+          ctx.lineTo(sx + stripeW - 14, by + borderH);
+          ctx.lineTo(sx - 14, by + borderH);
+          ctx.closePath();
+          ctx.fill();
         }
 
-        function copyMessageText(msgId) {
-            const el = document.getElementById(msgId);
-            if (!el) return;
-            const raw = decodeURIComponent(el.getAttribute('data-raw') || '');
-            copyToClipboardFallback(raw);
+        // خط حدود داكن سميك
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(0, by, VIEW_W, borderH);
+      });
+    }
+
+    function drawTracks(stage) {
+      LANES_Y.forEach((ly, idx) => {
+        // أرضية المسار المعدنية/الرمادية مع خطوط تحذير صفراء وسوداء
+        const trackH = 22;
+        ctx.fillStyle = '#4b5563';
+        ctx.fillRect(0, ly, VIEW_W, trackH);
+
+        // خط علوي مضيء للمسار
+        ctx.fillStyle = '#9ca3af';
+        ctx.fillRect(0, ly, VIEW_W, 6);
+
+        // مقاطع تحذير صفراء وسوداء على المسار كما في صورة Chicken Run
+        const segPeriod = 560;
+        const startWorld = Math.floor(cameraX / segPeriod) * segPeriod;
+        for (let wx = startWorld; wx < cameraX + VIEW_W + segPeriod; wx += segPeriod) {
+          const sx = wx - cameraX + (idx * 220);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(sx, ly + 2, 130, trackH - 4);
+          ctx.fillStyle = '#18181b';
+          for (let k = 0; k < 120; k += 26) {
+            ctx.beginPath();
+            ctx.moveTo(sx + k, ly + 2);
+            ctx.lineTo(sx + k + 13, ly + 2);
+            ctx.lineTo(sx + k + 5, ly + trackH - 2);
+            ctx.lineTo(sx + k - 8, ly + trackH - 2);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
 
-        function copyCodeBlock(encodedCode) {
-            copyToClipboardFallback(decodeURIComponent(encodedCode));
+        // حدود المسار الداكنة
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(VIEW_W, ly);
+        ctx.moveTo(0, ly + trackH);
+        ctx.lineTo(VIEW_W, ly + trackH);
+        ctx.stroke();
+      });
+    }
+
+    function drawFinishLine(stage) {
+      const fx = stage.length - cameraX;
+      if (fx < -120 || fx > VIEW_W + 120) return;
+
+      const sq = 24;
+      for (let y = 26; y < VIEW_H - 26; y += sq) {
+        for (let col = 0; col < 3; col++) {
+          const isBlack = ((Math.floor(y / sq) + col) % 2) === 0;
+          ctx.fillStyle = isBlack ? '#18181b' : '#ffffff';
+          ctx.fillRect(fx + col * sq, y, sq, sq);
         }
+      }
 
-        // Text-to-Speech (Arabic & English Auto-Detect)
-        function speakText(msgId) {
-            const el = document.getElementById(msgId);
-            if (!el || !('speechSynthesis' in window)) {
-                showToast('القراءة الصوتية غير مدعومة في هذا المتصفح', 'warning');
-                return;
-            }
+      // لافتة النهاية
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(fx - 35, 65, 140, 44, 12);
+      ctx.fill();
+      ctx.stroke();
 
-            window.speechSynthesis.cancel();
-            const raw = decodeURIComponent(el.getAttribute('data-raw') || '');
-            // Strip markdown symbols for cleaner speech
-            const cleanText = raw.replace(/[#*`_~>-]/g, ' ').replace(/\s+/g, ' ').trim();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 22px Cairo';
+      ctx.textAlign = 'center';
+      ctx.fillText('النهاية 🏁', fx + 35, 94);
+    }
 
-            const utterance = new SpeechSynthesisUtterance(cleanText);
-            const hasArabic = /[\u0600-\u06FF]/.test(cleanText);
-            utterance.lang = hasArabic ? 'ar-SA' : 'en-US';
-            utterance.rate = 1.05;
+    function drawEntities() {
+      entities.forEach((ent) => {
+        if (ent.broken || ent.collected) return;
+        const sx = ent.x - cameraX;
+        if (sx < -120 || sx > VIEW_W + 120) return;
 
-            const stopBtn = document.getElementById('stop-tts-btn');
-            utterance.onstart = () => {
-                stopBtn.classList.remove('hidden');
-                stopBtn.classList.add('flex');
-            };
-            utterance.onend = () => {
-                stopBtn.classList.add('hidden');
-                stopBtn.classList.remove('flex');
-            };
-            utterance.onerror = () => {
-                stopBtn.classList.add('hidden');
-                stopBtn.classList.remove('flex');
-            };
+        if (ent.type === 'boost') {
+          // أسهم التسريع الصفراء البرتقالية (>>>) كما في الصورة المرجعية
+          for (let i = 0; i < 3; i++) {
+            const ax = sx - 32 + i * 32;
+            const ay = ent.y - 26;
+            const pulse = Math.sin(performance.now() * 0.012 - i) * 0.15 + 1;
 
-            window.speechSynthesis.speak(utterance);
-            triggerHaptic(10);
+            ctx.save();
+            ctx.translate(ax, ay);
+            ctx.scale(pulse, pulse);
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#9a3412';
+            ctx.lineWidth = 3.5;
+
+            ctx.beginPath();
+            ctx.moveTo(-12, -16);
+            ctx.lineTo(6, 0);
+            ctx.lineTo(-12, 16);
+            ctx.lineTo(-4, 16);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(-4, -16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (ent.type === 'crate') {
+          // صندوق رمادي بعلامة X (طبق الأصل من لقطة Chicken Run)
+          const cw = ent.w;
+          const ch = ent.h;
+          const cx = sx - cw / 2;
+          const cy = ent.y - ch;
+
+          ctx.fillStyle = '#d1d5db';
+          ctx.strokeStyle = '#4b5563';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(cx, cy, cw, ch, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // إطار داخلي
+          ctx.strokeStyle = '#9ca3af';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(cx + 7, cy + 7, cw - 14, ch - 14);
+
+          // علامة X في المنتصف
+          ctx.strokeStyle = '#6b7280';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx + 15, cy + 15);
+          ctx.lineTo(cx + cw - 15, cy + ch - 15);
+          ctx.moveTo(cx + cw - 15, cy + 15);
+          ctx.lineTo(cx + 15, cy + ch - 15);
+          ctx.stroke();
+        } else if (ent.type === 'saw') {
+          // منشار معدني دوار كما في الصورة المرجعية
+          ctx.save();
+          ctx.translate(sx, ent.y - 6);
+          ctx.rotate(ent.angle);
+
+          const teeth = 10;
+          const outerR = ent.radius + 7;
+          const innerR = ent.radius - 4;
+
+          ctx.fillStyle = '#9ca3af';
+          ctx.strokeStyle = '#374151';
+          ctx.lineWidth = 3.5;
+
+          ctx.beginPath();
+          for (let i = 0; i < teeth * 2; i++) {
+            const r = i % 2 === 0 ? outerR : innerR;
+            const a = (i * Math.PI) / teeth;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // مركز المنشار
+          ctx.fillStyle = '#4b5563';
+          ctx.beginPath();
+          ctx.arc(0, 0, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else if (ent.type === 'coin') {
+          // حبة ذرة ذهبية لامعة
+          const bob = Math.sin(performance.now() * 0.008 + ent.x * 0.05) * 5;
+          ctx.save();
+          ctx.translate(sx, ent.y + bob);
+
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#854d0e';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 13, 18, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // ورقة خضراء صغيرة
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.ellipse(-6, 10, 7, 4, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
+      });
+    }
 
-        function stopSpeaking() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            const stopBtn = document.getElementById('stop-tts-btn');
-            stopBtn.classList.add('hidden');
-            stopBtn.classList.remove('flex');
+    function drawPlayerTrail() {
+      player.trail.forEach((t) => {
+        const sx = t.x - cameraX;
+        ctx.save();
+        ctx.translate(sx, t.y);
+        ctx.fillStyle = `rgba(147, 51, 234, ${t.alpha * 0.45})`;
+        ctx.beginPath();
+        ctx.roundRect(-45, -56, 56, 50, 14);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    /**
+     * رسم الدجاجة الكرتونية المربعة (مطابقة لأسلوب Chicken Run في الصور)
+     */
+    function drawChicken(ch, isPlayer) {
+      const sx = ch.x - cameraX;
+      if (sx < -120 || sx > VIEW_W + 120) return;
+
+      // وميض عند تلقي ضربة
+      if (isPlayer && ch.invulnTimer > 0 && Math.floor(ch.invulnTimer * 16) % 2 === 0) {
+        return;
+      }
+
+      const footY = ch.y + ch.jumpOffset;
+      const runBob = ch.isGrounded ? Math.abs(Math.sin(ch.animTime)) * 6 : 0;
+
+      ctx.save();
+      ctx.translate(sx, footY - runBob);
+
+      // الأرجل الصفراء الصغيرة
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      const legSwing = ch.isGrounded ? Math.sin(ch.animTime) * 7 : 4;
+      ctx.beginPath();
+      ctx.moveTo(-10, -8);
+      ctx.lineTo(-10 - legSwing, 2);
+      ctx.moveTo(10, -8);
+      ctx.lineTo(10 + legSwing, 2);
+      ctx.stroke();
+
+      // العرف الأحمر فوق الرأس
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#2e1065';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(-8, -60, 9, 0, Math.PI * 2);
+      ctx.arc(3, -63, 10, 0, Math.PI * 2);
+      ctx.arc(14, -59, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // الجسم الأبيض المربع ذو الزوايا الدائرية والحدود الداكنة السميكة
+      ctx.fillStyle = ch.color || '#ffffff';
+      ctx.strokeStyle = '#2e1065';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.roundRect(-26, -56, 52, 48, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // المنقار الأصفر المثلث
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#2e1065';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(25, -36);
+      ctx.lineTo(39, -30);
+      ctx.lineTo(25, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // العين السوداء
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.arc(13, -38, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // قبعات الدجاج المنافس (سومبريرو أو تاج أو قبعة كما في الصورة 1)
+      if (!isPlayer) {
+        if (ch.hat === 'sombrero') {
+          ctx.fillStyle = '#ef4444';
+          ctx.strokeStyle = '#2e1065';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, -56, 36, 9, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(0, -61, 14, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+        } else if (ch.hat === 'crown') {
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#2e1065';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-16, -56);
+          ctx.lineTo(-16, -72);
+          ctx.lineTo(-5, -63);
+          ctx.lineTo(0, -75);
+          ctx.lineTo(6, -63);
+          ctx.lineTo(16, -72);
+          ctx.lineTo(16, -56);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (ch.hat === 'cap') {
+          ctx.fillStyle = '#3b82f6';
+          ctx.strokeStyle = '#2e1065';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -56, 18, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillRect(0, -58, 28, 6);
         }
+      } else {
+        // مؤشر صغير فوق اللاعب لتمييزه بوضوح
+        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = '#2e1065';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -76);
+        ctx.lineTo(-8, -88);
+        ctx.lineTo(8, -88);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
 
-        let toastTimer = null;
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-msg');
-            const iconEl = document.getElementById('toast-icon');
+      ctx.restore();
+    }
 
-            msgEl.textContent = message;
-            iconEl.className = type === 'warning' 
-                ? 'ph-fill ph-warning-circle text-amber-400 text-lg' 
-                : 'ph-fill ph-check-circle text-emerald-400 text-lg';
+    function drawParticles() {
+      particles.forEach((p) => {
+        const sx = p.x - cameraX;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(sx, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
 
-            toast.classList.remove('opacity-0', '-translate-y-3');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-3');
-                toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 2200);
+        if (p.kind === 'feather') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
         }
+        ctx.restore();
+      });
+    }
 
-        function triggerHaptic(ms = 10) {
-            if (navigator.vibrate) {
-                navigator.vibrate(ms);
-            }
+    /**
+     * حلقة الرسم والتحديث الرئيسية
+     */
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+      lastTime = timestamp;
+
+      update(dt);
+      draw();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * ربط أزرار الواجهة واللمس ولوحة المفاتيح
+     */
+    function bindControls() {
+      // أزرار اللمس على الشاشة
+      const attachTouchBtn = (id, fn) => {
+        const el = document.getElementById(id);
+        const handler = (e) => {
+          e.preventDefault();
+          sound.unlock();
+          el.classList.add('pressed');
+          fn();
+          setTimeout(() => el.classList.remove('pressed'), 120);
+        };
+        el.addEventListener('touchstart', handler, { passive: false });
+        el.addEventListener('mousedown', handler);
+      };
+
+      attachTouchBtn('btn-jump', actionJump);
+      attachTouchBtn('btn-lane', actionSwitchLane);
+      attachTouchBtn('btn-dash', actionDash);
+      attachTouchBtn('btn-slam', actionSlam);
+
+      // السحب بالإصبع على الكانفاس كتحكم إضافي مرن
+      let touchStartY = 0;
+      let touchStartX = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        if (gameState !== 'PLAYING') return;
+        sound.unlock();
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (gameState !== 'PLAYING') return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) {
+          actionJump();
+        } else if (Math.abs(dy) > Math.abs(dx)) {
+          if (dy < -25) actionJump();
+          else if (dy > 25) actionSlam();
+        } else {
+          if (dx > 25) actionDash();
+          else if (dx < -25) actionSwitchLane();
         }
+      }, { passive: true });
 
-        function scrollToBottom() {
-            const container = document.getElementById('chat-container');
-            container.scrollTop = container.scrollHeight;
+      // لوحة المفاتيح للكمبيوتر
+      window.addEventListener('keydown', (e) => {
+        if (gameState !== 'PLAYING') return;
+        if (e.code === 'Space' || e.code === 'ArrowUp') {
+          e.preventDefault();
+          actionJump();
+        } else if (e.code === 'KeyW' || e.code === 'KeyS') {
+          e.preventDefault();
+          actionSwitchLane();
+        } else if (e.code === 'ArrowDown') {
+          e.preventDefault();
+          actionSlam();
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'ShiftLeft') {
+          e.preventDefault();
+          actionDash();
         }
+      });
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+      // أزرار القوائم
+      document.getElementById('start-game-btn').addEventListener('click', () => {
+        sound.unlock();
+        startStage(currentStageIdx);
+      });
+
+      document.getElementById('next-stage-btn').addEventListener('click', () => {
+        if (currentStageIdx + 1 < STAGES.length) {
+          startStage(currentStageIdx + 1);
         }
+      });
 
-        window.onload = initApp;
-    </script>
+      document.getElementById('retry-stage-btn').addEventListener('click', () => {
+        startStage(currentStageIdx);
+      });
+
+      document.getElementById('back-menu-btn').addEventListener('click', showMenu);
+
+      document.getElementById('pause-btn').addEventListener('click', () => {
+        if (gameState === 'PLAYING') {
+          gameState = 'PAUSED';
+          sound.stopBgm();
+          pauseScreen.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('resume-btn').addEventListener('click', () => {
+        pauseScreen.classList.add('hidden');
+        gameState = 'PLAYING';
+        sound.startBgm();
+      });
+
+      document.getElementById('restart-pause-btn').addEventListener('click', () => {
+        pauseScreen.classList.add('hidden');
+        startStage(currentStageIdx);
+      });
+
+      document.getElementById('menu-pause-btn').addEventListener('click', () => {
+        pauseScreen.classList.add('hidden');
+        showMenu();
+      });
+
+      // أزرار كتم وتشغيل الصوت
+      const updateMuteButtons = () => {
+        const menuBtn = document.getElementById('menu-sound-btn');
+        const hudBtn = document.getElementById('mute-hud-btn');
+        if (sound.muted) {
+          menuBtn.textContent = '🔇 الصوت: مكتوم';
+          hudBtn.textContent = '🔇';
+        } else {
+          menuBtn.textContent = '🔊 الصوت: يعمل';
+          hudBtn.textContent = '🔊';
+        }
+      };
+
+      document.getElementById('menu-sound-btn').addEventListener('click', () => {
+        sound.unlock();
+        sound.toggleMute();
+        updateMuteButtons();
+      });
+
+      document.getElementById('mute-hud-btn').addEventListener('click', () => {
+        sound.unlock();
+        sound.toggleMute();
+        updateMuteButtons();
+      });
+
+      // إغلاق تنبيه الوضع العمودي يدوياً إذا أراد المستخدم
+      document.getElementById('dismiss-portrait-btn').addEventListener('click', () => {
+        document.getElementById('portrait-overlay').style.display = 'none';
+      });
+    }
+
+    function startStage(idx) {
+      menuScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      pauseScreen.classList.add('hidden');
+      hudBar.classList.remove('hidden');
+      touchControls.classList.remove('hidden');
+
+      initStage(idx);
+      gameState = 'PLAYING';
+      sound.startBgm();
+    }
+
+    function showMenu() {
+      gameState = 'MENU';
+      sound.stopBgm();
+      hudBar.classList.add('hidden');
+      touchControls.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      pauseScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      renderStageGrid();
+    }
+
+    // التشغيل عند تحميل الصفحة
+    window.onload = function () {
+      resizeCanvas();
+      renderStageGrid();
+      initStage(0);
+      bindControls();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
 </body>
 </html>
 ```
